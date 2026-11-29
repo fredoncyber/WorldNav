@@ -99,6 +99,16 @@
     <section id="visaSection" class="hidden bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-8">
       <h2 class="text-xl font-semibold mb-4 flex items-center"><span aria-hidden="true" class="feature-symbol">🛂</span> Visa Requirements</h2>
       <div id="visaResults"></div>
+<form id="visaForm" class="visa-form">
+<p>Prepare a verification checklist. No passport number or identity documents are required.</p>
+<label for="visaNationality">Passport nationality</label><input id="visaNationality" name="nationality" maxlength="100" required>
+<label for="visaDestination">Destination country</label><input id="visaDestination" name="destination" maxlength="100" required>
+<label for="visaPassport">Passport type</label><select id="visaPassport" name="passport"><option value="ordinary">Ordinary</option><option value="official">Official</option><option value="diplomatic">Diplomatic</option><option value="other">Other</option></select>
+<label for="visaPurpose">Travel purpose</label><select id="visaPurpose" name="purpose"><option value="tourism">Tourism</option><option value="business">Business</option><option value="study">Study</option><option value="work">Work</option><option value="transit">Transit</option><option value="family">Family visit</option><option value="other">Other</option></select>
+<label for="visaDays">Duration in days</label><input id="visaDays" name="days" type="number" min="1" max="3650" step="1" required>
+<label for="visaAuthority">Official destination resource (optional; match your destination)</label><select id="visaAuthority"><option value="">Other / not selected</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="CA">Canada</option><option value="AU">Australia</option><option value="FR">France</option><option value="JP">Japan</option><option value="GH">Ghana</option><option value="KE">Kenya</option><option value="DE">Germany</option><option value="NZ">New Zealand</option></select>
+<button type="submit" class="bg-primary text-white rounded-lg p-4">Prepare verification checklist</button>
+</form><div id="visaChecklist" role="status" aria-live="polite"></div>
     </section>
   </main>
 

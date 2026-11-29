@@ -48,3 +48,6 @@ test("geocoding validates coordinates",()=>{assert.equal(parseLocations({results
 import {weatherLines,routeLines} from "../js/travel.js";
 test("route estimates are validated and labeled",()=>{assert.ok(routeLines({code:"Ok",routes:[{distance:12000,duration:900}]}).includes("Estimated driving time: 15 minutes"));assert.throws(()=>routeLines({code:"NoRoute"}));});
 test("weather rejects incomplete forecasts",()=>{assert.throws(()=>weatherLines({},3));const d={current:{temperature_2m:20,wind_speed_10m:10,time:"2026-11-28T10:00"},daily:{time:["2026-11-28"],temperature_2m_min:[10],temperature_2m_max:[22],precipitation_probability_max:[5]}};assert.ok(weatherLines(d,1).some(x=>x.includes("10–22")));assert.throws(()=>weatherLines(d,3));});
+
+import {validateTrip,authorityFor} from "../js/visa.js";
+test("visa checklist validates inputs and only returns curated links",()=>{const trip={nationality:"Ghana",destination:"United Kingdom",passport:"ordinary",purpose:"tourism",days:14};assert.equal(validateTrip(trip).days,14);assert.throws(()=>validateTrip({...trip,days:0}));assert.throws(()=>validateTrip({...trip,purpose:"invalid"}));assert.equal(authorityFor("GB")[1],"https://www.gov.uk/check-uk-visa");assert.equal(authorityFor("__proto__"),null);});
