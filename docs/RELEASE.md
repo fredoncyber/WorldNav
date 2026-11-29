@@ -17,3 +17,28 @@ Do not label the application production-ready until the following gates are sati
 Outstanding features: live attraction listings, live congestion, automated visa eligibility. Do not advertise these as available.
 
 Rollback: revert the offending merge via PR, increment the service worker cache version, verify CI and deployed assets, and document the incident.
+
+## Evidence register (2026-11-28)
+
+PR 11 merge: c3d768d91e48b50a945e18a7efb2d970f70537f2. Prior PR checks passed: [quality](https://github.com/fredoncyber/WorldNav/actions/runs/46229080308), [secret scan](https://github.com/fredoncyber/WorldNav/actions/runs/46229080269), [Lighthouse](https://github.com/fredoncyber/WorldNav/actions/runs/46229080291). These are not final-release checks. Lighthouse scores require artifact review. Two exact historical fingerprints are excepted based on maintainer-reported key deletion; cloud revocation is not independently verified. No general secret exemption.
+
+## Release acceptance procedure
+
+1. Run all checks on the final commit and main; record run URLs and commit SHA.
+2. Run the manual deployment checklist below on the published site, not just localhost.
+3. Review provider terms and record approval in PROVIDERS.md; confirm intended commercial/noncommercial use and expected request volume.
+4. Download the dependency-lock artifact from the manual workflow, review it, commit package-lock.json through a PR, and switch CI to npm ci only after that file exists.
+5. Obtain maintainer decisions on software license, image rights, privacy and release approval. Until all gates pass, retain evaluation-candidate designation.
+
+| Deployed acceptance check | Expected result | Evidence/status |
+|---|---|---|
+| Desktop and mobile, fresh browser | Shell and icons load without errors | Pending |
+| Online destination search | Explicit selection; no silent fallback | Pending |
+| Current/3/7-day weather | Source and model timestamps; errors explicit | Pending |
+| Driving estimates | Valid route; no live congestion claim | Pending |
+| Visa checklist | No eligibility claim; matching authority only | Pending |
+| Offline reload and upgrade | Local sample available; update notice and new version after closing tabs | Pending |
+| Keyboard, zoom, screen reader, contrast | No blocking accessibility defects | Pending |
+| Privacy/network inspection | No passport details transmitted; only documented provider requests | Pending |
+
+Record device/browser, date, observed result and evidence for each check. Do not mark a gate passed merely because a workflow ran.
