@@ -44,3 +44,7 @@ test("HTML security baseline",()=>{
 
 import {parseLocations} from "../js/geocoding.js";
 test("geocoding validates coordinates",()=>{assert.equal(parseLocations({results:[{name:"Accra",latitude:5.6,longitude:-0.2,country:"Ghana"},{name:"bad",latitude:999,longitude:0}]}).length,1);assert.deepEqual(parseLocations({}),[]);assert.throws(()=>parseLocations({error:true}));});
+
+import {weatherLines,routeLines} from "../js/travel.js";
+test("route estimates are validated and labeled",()=>{assert.ok(routeLines({code:"Ok",routes:[{distance:12000,duration:900}]}).includes("Estimated driving time: 15 minutes"));assert.throws(()=>routeLines({code:"NoRoute"}));});
+test("weather rejects incomplete forecasts",()=>{assert.throws(()=>weatherLines({},3));const d={current:{temperature_2m:20,wind_speed_10m:10,time:"2026-11-28T10:00"},daily:{time:["2026-11-28"],temperature_2m_min:[10],temperature_2m_max:[22],precipitation_probability_max:[5]}};assert.ok(weatherLines(d,1).some(x=>x.includes("10–22")));assert.throws(()=>weatherLines(d,3));});
