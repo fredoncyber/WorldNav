@@ -36,6 +36,10 @@ HTML and local CSS present the UI. ES modules in js/ implement destination match
 
 See [architecture](docs/ARCHITECTURE.md), [release checklist](docs/RELEASE.md), [provider register](docs/PROVIDERS.md), [privacy](PRIVACY.md) and [security](SECURITY.md).
 
+## Release verification
+
+Review the [release acceptance checklist](docs/RELEASE.md) and [Lighthouse workflow](https://github.com/fredoncyber/WorldNav/actions/workflows/lighthouse.yml). Passing automated checks does not certify the deployed application. A manual dependency-lock workflow generates a reviewable lockfile artifact; commit the reviewed lockfile before switching to npm ci.
+
 ## Limitations
 
 Live provider connectivity, usage terms, government links, accessibility and performance require release validation. Online attraction listings, traffic-aware routing and automated visa eligibility are not implemented. Do not rely on illustrative data for travel decisions. No software license is asserted pending maintainer selection.
