@@ -4,7 +4,7 @@
 
 [Launch WorldNav](https://fredoncyber.github.io/WorldNav/) · [CI workflow](https://github.com/fredoncyber/WorldNav/actions/workflows/ci.yml)
 
-WorldNav is a browser-based travel planning PWA, currently a release candidate for evaluation, not a production-certified travel service.
+WorldNav is a browser-based travel planning PWA, currently an **evaluation candidate**, not an approved production travel service. A passing CI check is not a production release approval.
 
 ## Capabilities
 
@@ -34,11 +34,19 @@ npm run test:browser
 
 HTML and local CSS present the UI. ES modules in js/ implement destination matching, validated local data access, geocoding, weather/routing and travel checklists. The service worker caches the versioned local shell; external requests are not cached. GitHub Pages hosts static files; there is no application backend.
 
-See [architecture](docs/ARCHITECTURE.md), [release checklist](docs/RELEASE.md), [provider register](docs/PROVIDERS.md), [privacy](PRIVACY.md) and [security](SECURITY.md).
+See [architecture](docs/ARCHITECTURE.md), [release checklist](docs/RELEASE.md), [live acceptance protocol](docs/ACCEPTANCE.md), [provider register](docs/PROVIDERS.md), [privacy](PRIVACY.md) and [security](SECURITY.md).
 
 ## Release verification
 
 Review the [release acceptance checklist](docs/RELEASE.md) and [Lighthouse workflow](https://github.com/fredoncyber/WorldNav/actions/workflows/lighthouse.yml). Passing automated checks does not certify the deployed application. The committed lockfile is used by npm ci. Review dependency updates and regenerate the lockfile deliberately.
+
+## Provider attribution
+
+City search and model-weather data: [Open-Meteo](https://open-meteo.com/) (geocoding data from [GeoNames](https://www.geonames.org/)). Driving distances and durations: FOSSGIS OSRM using [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright); [report or fix map errors](https://www.openstreetmap.org/fixthemap). Attribution is also displayed in the application footer. Usage terms and production capacity remain under review; attribution alone does not authorize unrestricted API use.
+
+## Version and release policy
+
+The current branch is **Unreleased — evaluation candidate**. Cache identifier `v13` is a service-worker migration identifier, **not** a product version or a GitHub release. Do not create or advertise a `v1.0.0` tag until [all release gates](docs/RELEASE.md) have passed, the owner has approved a software license and image rights, and the changelog has been finalized. The public repository has no declared license at this stage; public source visibility does not itself grant reuse permission.
 
 ## Limitations
 
