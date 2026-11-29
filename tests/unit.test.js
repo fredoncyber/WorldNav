@@ -53,3 +53,7 @@ import {validateTrip,authorityFor} from "../js/visa.js";
 test("visa checklist validates inputs and only returns curated links",()=>{const trip={nationality:"Ghana",destination:"United Kingdom",passport:"ordinary",purpose:"tourism",days:14};assert.equal(validateTrip(trip).days,14);assert.throws(()=>validateTrip({...trip,days:0}));assert.throws(()=>validateTrip({...trip,purpose:"invalid"}));assert.equal(authorityFor("GB")[1],"https://www.gov.uk/check-uk-visa");assert.equal(authorityFor("__proto__"),null);});
 
 test("release shell uses cache-first and reload precache",()=>{const sw=read("service-worker.js");assert.ok(sw.includes('cache:"reload"'));assert.ok(sw.indexOf("if (cached) return cached")<sw.indexOf("await fetch(request)"));});
+
+import {matchingAuthority} from "../js/visa.js";
+test("authority must match destination",()=>{assert.equal(matchingAuthority("GB"," UK ")[1],"https://www.gov.uk/check-uk-visa");assert.equal(matchingAuthority("GB","Ghana"),null);assert.equal(matchingAuthority("__proto__","Ghana"),null);});
+test("travel form fails closed",()=>{const html=read("index.html");assert.ok(html.includes("form-action 'none'"));assert.ok(html.includes('id="visaFields" disabled'));assert.ok(!/name="(nationality|destination|passport|purpose|days)"/.test(html));});
