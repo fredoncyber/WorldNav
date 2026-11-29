@@ -1,0 +1,43 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync,statSync} from "node:fs";
+import {normalize,matches} from "../js/destinations.js";
+import {validateSamples} from "../js/data.js";
+const read = p => readFileSync(new URL("../"+p,import.meta.url),"utf8");
+const samples = JSON.parse(read("offline-data.json")).samples;
+test("normalization and matching",()=>{
+  assert.equal(normalize("  Páris, FRANCE "), "paris france");
+  assert.ok(matches("Austin, Texas, USA","Austin Texas USA"));
+  assert.ok(!matches("Austin, Texas, USA","Accra"));
+  assert.ok(!matches("Austin",""));
+  assert.ok(!matches("Austin","tin"));
+});
+test("all sample cities resolve uniquely",()=>{
+  for(const d of samples.destinations) {
+    assert.equal(samples.destinations.filter(x=>matches(x.name,d.name)).length,1);
+    assert.equal(Object.keys(samples.weather).filter(k=>matches(d.name,k)).length,1);
+    assert.ok(samples.traffic_examples.some(t=>matches(t.from,d.name.split(",")[0])));
+  }
+});
+test("dataset validation rejects malformed data",()=>{
+  assert.equal(validateSamples(samples),samples);
+  for(const bad of [null,{}, {...samples,destinations:[null]}, {...samples,weather:{bad:{now:4}}}, {...samples,traffic_examples:[{from:"Austin"}]}]) assert.throws(()=>validateSamples(bad));
+  assert.ok(!Object.hasOwn(samples,"visa"));
+});
+test("manifest and precache resources exist",()=>{
+  const manifest=JSON.parse(read("manifest.json"));
+  assert.equal(manifest.scope,"./");
+  assert.equal(manifest.start_url,"./");
+  assert.equal(manifest.display,"standalone");
+  for(const icon of manifest.icons) assert.ok(statSync(new URL("../"+icon.src,import.meta.url)).size>0);
+  const shell=read("service-worker.js").match(/const urls = \[([\s\S]*?)\]\.map/);
+  assert.ok(shell);
+  for(const path of JSON.parse("["+shell[1]+"]")) assert.ok(statSync(new URL("../"+path,import.meta.url)).isFile(),path);
+});
+test("HTML security baseline",()=>{
+  const html=read("index.html");
+  assert.ok(html.includes("script-src 'self'"));
+  assert.ok(html.includes("object-src 'none'"));
+  assert.ok(!/<script\s*>|\sonclick\s*=|<script[^>]+src=["']https?:/i.test(html));
+  assert.ok(!/\.innerHTML\s*=/.test(read("js/app.js")));
+});

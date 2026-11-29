@@ -1,0 +1,13 @@
+{
+  "name": "worldnav",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/unit.test.js",
+    "check": "node --check js/app.js && node --check js/data.js && node --check js/destinations.js && node --check service-worker.js",
+    "test:browser": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1"
+  }
+}
