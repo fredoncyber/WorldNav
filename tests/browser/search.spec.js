@@ -77,3 +77,17 @@ test("online weather and route estimates",async({page})=>{
  await expect(page.locator("#trafficResults")).toContainText("90 minutes");
  await expect(page.locator("#trafficResults")).toContainText("Not live traffic");
 });
+
+test("visa checklist works without city search",async({page})=>{
+ await page.goto("/");
+ await page.locator('[data-panel="visaSection"]').click();
+ await page.locator("#visaNationality").fill("Ghana");
+ await page.locator("#visaDestination").fill("United Kingdom");
+ await page.locator("#visaDays").fill("14");
+ await page.locator("#visaAuthority").selectOption("GB");
+ await page.getByRole("button",{name:"Prepare verification checklist"}).click();
+ await expect(page.locator("#visaChecklist")).toContainText("no eligibility decision");
+ await expect(page.locator("#visaChecklist a")).toHaveAttribute("href","https://www.gov.uk/check-uk-visa");
+ await page.locator("#visaDays").fill("15");
+ await expect(page.locator("#visaChecklist")).toBeEmpty();
+});
