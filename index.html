@@ -13,6 +13,7 @@
 </head>
 <body class="bg-white dark:bg-gray-900 text-gray-900 dark:text-white min-h-screen">
 
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
   <!-- HEADER -->
   <header class="gradient-bg text-white p-4 shadow-lg">
     <div class="max-w-6xl mx-auto flex items-center justify-between">
@@ -31,7 +32,7 @@
     <div class="relative max-w-4xl mx-auto px-4">
       <h2 class="text-3xl font-bold text-primary mb-3 tracking-wide">Explore. Discover. Navigate.</h2>
       <p class="text-gray-700 dark:text-gray-300 text-base leading-relaxed">
-        WorldNav helps travelers explore the world smarter — find destinations, discover local attractions,
+        WorldNav helps travelers explore the world smarter — find destinations, explore sample local attractions,
         check online weather and estimated driving routes, and prepare travel-document verification checklists.
         Whether you’re planning your next city escape or a cross-continent adventure, WorldNav keeps you informed and ready.
       </p>
@@ -39,7 +40,7 @@
   </section>
 
   <!-- MAIN CONTENT -->
-  <main class="max-w-6xl mx-auto p-4">
+  <main id="mainContent" tabindex="-1" class="max-w-6xl mx-auto p-4">
     <!-- Search -->
     <section class="mb-8">
       <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
@@ -64,7 +65,7 @@
     <section id="locationChoices" class="hidden mb-4" aria-label="Choose a destination"></section>
 <!-- Category Cards -->
     <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-      <button type="button" class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 card-hover cursor-pointer" data-panel="placesSection">
+      <button type="button" class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 card-hover cursor-pointer" aria-pressed="false" data-panel="placesSection">
         <div class="text-center"><span aria-hidden="true" class="feature-symbol">🗺️</span><h3 class="text-lg font-semibold">Places & Activities</h3></div>
       </button>
       <button type="button" class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 card-hover cursor-pointer" data-panel="weatherSection">
@@ -120,6 +121,7 @@
       <span aria-hidden="true" class="feature-symbol">🌐</span> WorldNav — Making global travel easier and smarter
     </div>
   <p id="offlineStatus" role="status"></p>
+  <p id="updateStatus" role="status"></p>
   <p><a href="./PRIVACY.md">Privacy notice</a></p>
   </footer>
 
