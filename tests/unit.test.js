@@ -57,3 +57,17 @@ test("release shell uses cache-first and reload precache",()=>{const sw=read("se
 import {matchingAuthority} from "../js/visa.js";
 test("authority must match destination",()=>{assert.equal(matchingAuthority("GB"," UK ")[1],"https://www.gov.uk/check-uk-visa");assert.equal(matchingAuthority("GB","Ghana"),null);assert.equal(matchingAuthority("__proto__","Ghana"),null);});
 test("travel form fails closed",()=>{const html=read("index.html");assert.ok(html.includes("form-action 'none'"));assert.ok(html.includes('id="visaFields" disabled'));assert.ok(!/name="(nationality|destination|passport|purpose|days)"/.test(html));});
+
+test("release attribution and source links are visible in application footer",()=>{
+  const html=read("index.html");
+  for(const url of ["https://open-meteo.com/","https://www.geonames.org/","https://www.openstreetmap.org/copyright","https://www.openstreetmap.org/fixthemap"])
+    assert.ok(html.includes('href="'+url+'"'),url);
+  assert.ok(html.includes("Driving estimates exclude live congestion"));
+  assert.ok(html.includes("Evaluation candidate"));
+});
+test("privacy notice covers actual local checklist fields",()=>{
+  const privacy=read("PRIVACY.md");
+  for(const field of ["passport nationality","destination country","passport type","travel purpose","duration"])
+    assert.ok(privacy.toLowerCase().includes(field),field);
+  assert.ok(privacy.includes("locally in browser memory"));
+});

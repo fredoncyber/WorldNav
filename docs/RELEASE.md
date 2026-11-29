@@ -1,46 +1,58 @@
-# Release gate — evaluation candidate
+# WorldNav release gates — evaluation candidate
 
-Do not label the application production-ready until the following gates are satisfied.
+**Audit date:** 2026-11-29. **Audited main commit:** `82697979cffdf735db2680b033e979520b857601` (PR #16 merge). **PR #17 is a proposed documentation/attribution update**, not an approved release. This document is a release evidence register, not a declaration of production readiness.
 
-- [ ] All CI checks pass on the final commit and main.
-- [ ] Test deployed GitHub Pages site on desktop and mobile, including installation, offline reload and upgrade from previous worker.
-- [ ] Verify real provider connectivity, error handling, quotas, licensing and attribution.
-- [ ] Verify government links; keep explicit no-eligibility-decision notice.
-- [ ] Run accessibility review (keyboard, screen reader, contrast, zoom).
-- [ ] Record Lighthouse performance and accessibility results.
-- [ ] Review repository history for secrets and rotate exposed credentials.
-- [ ] Enable appropriate secret scanning, static analysis and required checks.
-- [ ] Generate and commit npm lockfile; review dependencies and use npm ci.
-- [ ] Confirm software license and image rights with maintainer.
-- [ ] Confirm privacy disclosures and release owner approval.
+## Required approval gates
 
-Outstanding features: live attraction listings, live congestion, automated visa eligibility. Do not advertise these as available.
+A checked item must be supported by final-release evidence from the actual deployed version; prior PR success does not substitute for that evidence.
 
-Rollback: revert the offending merge via PR, increment the service worker cache version, verify CI and deployed assets, and document the incident.
+- [ ] Record passing quality, secret-scan, Lighthouse and any required security checks on the **final merge commit on main**, with run URLs and exact SHA.
+- [ ] Confirm deployed Pages revision and test desktop/mobile browsers, installation, offline reload, and upgrade from a prior service-worker version.
+- [ ] Record live geocoding, weather and routing provider connectivity, permitted usage, quotas, attribution, reliability plan and any commercial agreement in [PROVIDERS.md](PROVIDERS.md).
+- [ ] Verify curated government resources and the no-visa-eligibility disclaimer; record link-check date.
+- [ ] Complete keyboard, screen-reader, contrast and 200%/400% zoom accessibility checks on supported devices.
+- [ ] Review Lighthouse JSON/HTML artifacts and record actual performance, accessibility, best-practices and SEO scores; a successful workflow only means Lighthouse executed.
+- [ ] Independently verify previously exposed cloud credential revocation/rotation and review repository history exceptions. Do not reproduce secret values in reports.
+- [ ] Configure and verify `main` branch protection/ruleset with appropriate required checks, secret scanning and additional static-analysis coverage as decided by the maintainer.
+- [x] Commit dependency lockfile and exercise `npm ci` plus `npm audit --audit-level=high` in CI (verified on PR #16 head; reconfirm on final main).
+- [ ] Select an explicit software license; establish permission and attribution for current and archived/distributed logo/icon/image assets.
+- [ ] Approve final privacy wording, release owner, rollback plan, user-facing claims and publication.
+- [ ] Obtain a **new passing deployed acceptance run for the final revision** after provider rate limits permit testing; distinguish runner/shared-provider limits from software defects.
+- [ ] Prepare versioned changelog and release notes, then tag/publish `v1.0.0` only after approval.
 
-## Evidence register (2026-11-28)
+Outstanding capabilities: live attraction listings, live congestion, automated visa eligibility and verified personalized immigration advice. Do not advertise these as available.
 
-PR 11 merge: c3d768d91e48b50a945e18a7efb2d970f70537f2. Prior PR checks passed: [quality](https://github.com/fredoncyber/WorldNav/actions/runs/46229080308), [secret scan](https://github.com/fredoncyber/WorldNav/actions/runs/46229080269), [Lighthouse](https://github.com/fredoncyber/WorldNav/actions/runs/46229080291). These are not final-release checks. Lighthouse scores require artifact review. Two exact historical fingerprints are excepted based on maintainer-reported key deletion; cloud revocation is not independently verified. No general secret exemption.
+## Verified evidence so far (not final release approval)
 
-## Release acceptance procedure
-
-1. Run all checks on the final commit and main; record run URLs and commit SHA.
-2. Run the manual deployment checklist below on the published site, not just localhost.
-3. Review provider terms and record approval in PROVIDERS.md; confirm intended commercial/noncommercial use and expected request volume.
-4. Review the committed package-lock.json and verify npm ci and the dependency audit pass on the final commit. Record evidence before marking the gate complete.
-5. Obtain maintainer decisions on software license, image rights, privacy and release approval. Until all gates pass, retain evaluation-candidate designation.
-
-| Deployed acceptance check | Expected result | Evidence/status |
+| Evidence | Source | Assessment |
 |---|---|---|
-| Desktop and mobile, fresh browser | Shell and icons load without errors | Pending |
-| Online destination search | Explicit selection; no silent fallback | Pending |
-| Current/3/7-day weather | Source and model timestamps; errors explicit | Pending |
-| Driving estimates | Valid route; no live congestion claim | Pending |
-| Visa checklist | No eligibility claim; matching authority only | Pending |
-| Offline reload and upgrade | Local sample available; update notice and new version after closing tabs | Pending |
-| Keyboard, zoom, screen reader, contrast | No blocking accessibility defects | Pending |
-| Privacy/network inspection | No passport details transmitted; only documented provider requests | Pending |
+| PR #13 dependency reproducibility | [PR #13](https://github.com/fredoncyber/WorldNav/pull/13) | Merged, lockfile and reproducible npm install subsequently exercised in CI |
+| PR #14 acceptance infrastructure | [PR #14](https://github.com/fredoncyber/WorldNav/pull/14) | Merged; live browser workflow exists |
+| Prior acceptance pass, **before** redesign | [Run 46296458800](https://github.com/fredoncyber/WorldNav/actions/runs/46296458800) | 4/4 passed on main SHA `7aff3633191b661f620a18b8bacacac6486f4fdf`; not proof for revised application |
+| PR #15 interface modernization | [PR #15](https://github.com/fredoncyber/WorldNav/pull/15) | Merged; validated by PR checks |
+| Post-redesign live acceptance | [Run 46298251265](https://github.com/fredoncyber/WorldNav/actions/runs/46298251265) | 3/4 passed; weather provider returned HTTP 429, no passing final acceptance |
+| PR #16 weather 429 handling | [PR #16](https://github.com/fredoncyber/WorldNav/pull/16) | Merged as `8269797`; [WorldNav CI passed](https://github.com/fredoncyber/WorldNav/actions/runs/46299296008), [secret scan passed](https://github.com/fredoncyber/WorldNav/actions/runs/46299296007), [Lighthouse workflow passed](https://github.com/fredoncyber/WorldNav/actions/runs/46299296096) on PR head `d7e74e3` |
+| Historical secret exceptions | [Security policy](../SECURITY.md) and specific `.gitleaksignore` fingerprints | Two historical detections excepted; maintainer reported deletion of key, provider-side revocation not independently verified |
+| Lighthouse values | [Latest PR report](https://github.com/fredoncyber/WorldNav/actions/runs/46299296096) | Report artifact exists; **scores not recorded or evaluated** |
+| Current repository governance | [WorldNav settings](https://github.com/fredoncyber/WorldNav/settings/branches) | On audit date `main` was not protected; no active rulesets or published GitHub releases were found. Requires repository-owner action |
+| Software and media licenses | [Repository](https://github.com/fredoncyber/WorldNav) | No declared software license; ownership/rights of graphics not established |
 
-Record device/browser, date, observed result and evidence for each check. Do not mark a gate passed merely because a workflow ran.
+## Final deployed acceptance record
 
-Dependency lock candidate supplied by maintainer and structurally reviewed; npm ci validation pending PR 13 checks.
+| Check | Expected result | Owner to record evidence |
+|---|---|---|
+| Desktop/mobile fresh load | Correct app and commit, accessible UI | Pending |
+| City search | User explicitly chooses correct geographic match | Pending |
+| Current/3/7-day forecast | Valid provider response, timestamp or explicit rate-limit failure | Pending |
+| Driving estimate | Valid distance/time, *not live traffic* | Pending |
+| Visa checklist | Local processing, no eligibility conclusion, verified government link | Pending |
+| PWA installation/offline/upgrade | Supported-device installation and current cache version | Pending |
+| Assistive technology/zoom | No blocking defect | Pending |
+| Privacy/network | Only documented outbound requests; no travel-checklist submission | Pending |
+| Provider/legal approval | Written service/license/attribution decisions | Pending |
+
+**Rollback:** Revert the offending change through a pull request, bump the service-worker cache identifier, verify CI and deployed assets, then document the incident. Existing open tabs may continue running an older service worker until closed.
+
+## Versioning and sign-off
+
+`v13` in `service-worker.js` denotes the *cache generation*, not a WorldNav product release. Until all gates pass, `CHANGELOG.md` remains **Unreleased — evaluation candidate** and no `v1.0.0` Git tag or GitHub release is authorized by this audit. Record the final SHA, reviewer, date, license choice, confirmed image rights and release-owner approval here before publication.
