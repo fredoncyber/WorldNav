@@ -89,6 +89,7 @@ setupVisa();
       }
       function show(names) {
         panels.forEach(p => $(p + "Section").classList.toggle("hidden", !names.includes(p)));
+        document.querySelectorAll("[data-panel]").forEach(button=>button.setAttribute("aria-pressed",String(names.includes(button.dataset.panel.replace("Section","")))));
       }
       function render(panel, title, lines) {
         const root = $(panel + "Results");
@@ -170,7 +171,11 @@ setupVisa();
       });
     })();
 if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./service-worker.js").catch(error => {
+      navigator.serviceWorker.register("./service-worker.js").then(registration=>{
+        const notify=()=>{if(registration.waiting&&navigator.serviceWorker.controller)document.getElementById("updateStatus").textContent="An update is ready. Close all WorldNav tabs and reopen to use the new version.";};
+        notify();
+        registration.addEventListener("updatefound",()=>{const worker=registration.installing;if(worker)worker.addEventListener("statechange",notify);});
+      }).catch(error => {
         console.warn("WorldNav offline setup failed", error);
         document.getElementById("offlineStatus").textContent = "Offline setup unavailable. Online search remains available.";
       });
