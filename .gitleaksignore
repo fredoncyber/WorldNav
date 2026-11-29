@@ -1,0 +1,5 @@
+# WN-008: identical legacy Google Cloud key in two historical commits.
+# Maintainer reported deletion; provider-side validity not independently verified.
+# Only these exact historical fingerprints are excepted; new findings still fail CI.
+a36f807f437b43cf0bada4ee2d6c9797242c0fbe:index.html:gcp-api-key:167
+b3da960dd3dcabf36677b59041ec961f6039852a:index.html:gcp-api-key:246
