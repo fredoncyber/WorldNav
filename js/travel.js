@@ -27,6 +27,15 @@ export function weatherFailureMessage(error) {
  }
  return "Weather unavailable. Try again.";
 }
+export function providerFailureMessage(error,service) {
+ if(error instanceof ProviderRateLimitError) {
+  const wait=Number.isFinite(error.retryAfterSeconds)&&error.retryAfterSeconds>0
+    ? " Wait at least "+Math.ceil(error.retryAfterSeconds/60)+" minute(s) before retrying."
+    : " Please try again later.";
+  return service+" provider rate limit reached (HTTP 429)."+wait;
+ }
+ return service+" unavailable. Try again.";
+}
 export async function requestJSON(url) {
  const controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),12000);
