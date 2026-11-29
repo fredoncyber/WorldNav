@@ -176,6 +176,8 @@ test("geocoding HTTP 429 is explained and repeated searches do not recontact the
  await expect(page.locator("#searchStatus")).toContainText("City search provider rate limit reached (HTTP 429)");
  await expect(page.locator("#searchStatus")).toContainText("60 minute(s)");
  await page.locator("#locationInput").fill("Dallas");
+ // Wait out the normal one-second UI search throttle before testing the longer provider 429 cooldown.
+ await page.waitForTimeout(1100);
  await page.locator("#btnSearch").click();
  await expect(page.locator("#searchStatus")).toContainText("rate limit reached (HTTP 429)");
  expect(requests).toBe(1);
