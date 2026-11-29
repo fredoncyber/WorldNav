@@ -144,3 +144,20 @@ test("mobile layout and keyboard navigation",async({page})=>{
  await expect(page.locator("#visaNationality")).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
 });
+
+test("weather HTTP 429 displays rate-limit guidance without repeated requests",async({page})=>{
+ const headers={"access-control-allow-origin":"*"};
+ await page.route("https://geocoding-api.open-meteo.com/**",route=>route.fulfill({headers,json:{results:[{name:"Austin",admin1:"Texas",country:"United States",latitude:30.26,longitude:-97.74}]}}));
+ let requests=0;
+ await page.route("https://api.open-meteo.com/**",route=>{requests++;return route.fulfill({status:429,headers:{...headers,"retry-after":"3600"},body:"Rate limited"});});
+ await page.goto("/");
+ await page.locator("#searchMode").selectOption("online");
+ await page.locator("#locationInput").fill("Austin");
+ await page.locator("#btnSearch").click();
+ await page.locator("#locationChoices button").click();
+ await page.locator("#loadWeather").click();
+ await expect(page.locator("#weatherResults")).toContainText("rate limit reached (HTTP 429)");
+ await expect(page.locator("#weatherResults")).toContainText("60 minute(s)");
+ await page.locator("#loadWeather").click();
+ expect(requests).toBe(1);
+});
