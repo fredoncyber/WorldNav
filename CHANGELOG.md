@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — evaluation candidate
+## Unreleased — evaluation candidate (not v1.0.0)
 
 - Stabilized destination matching and removed misleading fallback results.
 - Restored PWA manifest, local CSS and offline caching.
@@ -9,5 +9,10 @@
 - Added opt-in global geographic search, weather and driving estimates.
 - Added local travel-document verification checklist.
 - Updated documentation and cache lifecycle for release review.
+- PR #13 committed reproducible dependencies and CI npm-ci validation.
+- PR #14 added public-deployment acceptance tests (a four-test run passed on the earlier application revision).
+- PR #15 modernized the interface while preserving application logic.
+- PR #16 improved weather rate-limit handling after a live HTTP 429 incident; PR checks passed.
+- PR #17 proposes provider-source attribution, corrected privacy disclosures, release evidence and explicit versioning guidance.
 
-Production approval remains pending; see docs/RELEASE.md.
+Production approval remains pending; see docs/RELEASE.md. Do not tag v1.0.0 or describe these changes as a published release.
