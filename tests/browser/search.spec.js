@@ -107,3 +107,27 @@ test("travel controls disabled without JavaScript",async({browser})=>{
  const context=await browser.newContext({javaScriptEnabled:false});
  try{const page=await context.newPage();await page.goto("http://127.0.0.1:8765/");await expect(page.locator("#visaNationality")).toBeDisabled();await expect(page.locator("#visaForm button")).toBeDisabled();}finally{await context.close();}
 });
+
+test("online results survive navigation and forecast changes invalidate stale data",async({page})=>{
+ const headers={"access-control-allow-origin":"*"};
+ await page.route("https://geocoding-api.open-meteo.com/**",route=>route.fulfill({headers,json:{results:[{name:"Austin",country:"United States",latitude:30,longitude:-97}]}}));
+ await page.route("https://api.open-meteo.com/**",route=>{
+ const days=Number(new URL(route.request().url()).searchParams.get("forecast_days"));
+ const arr=Array.from({length:days},(_,i)=>i);
+ return route.fulfill({headers,json:{timezone:"America/Chicago",current:{temperature_2m:20,wind_speed_10m:10,time:"2026-11-28T10:00"},daily:{time:arr.map(i=>"2026-12-0"+(i+1)),temperature_2m_min:arr.map(()=>10),temperature_2m_max:arr.map(()=>20),precipitation_probability_max:arr.map(()=>5)}}});
+ });
+ await page.goto("/");
+ await page.locator("#searchMode").selectOption("online");
+ await page.locator("#locationInput").fill("Austin");
+ await page.locator("#btnSearch").click();
+ await page.locator("#locationChoices button").click();
+ await page.locator("#forecastDays").selectOption("7");
+ await page.locator("#loadWeather").click();
+ await expect(page.locator("#weatherResults")).toContainText("2026-12-07");
+ await page.locator('[data-panel="placesSection"]').click();
+ await page.locator('[data-panel="weatherSection"]').click();
+ await expect(page.locator("#weatherResults")).toContainText("2026-12-07");
+ await page.locator("#forecastDays").selectOption("3");
+ await expect(page.locator("#weatherResults")).toContainText("Forecast length changed");
+ await expect(page.locator("#weatherResults")).not.toContainText("2026-12-07");
+});
