@@ -55,3 +55,25 @@ test("online city selection uses explicit geographic match",async({page})=>{
  await expect(page.locator("#placesResults")).toContainText("37.2000");
  await expect(page.locator("#searchStatus")).toContainText("Missouri");
 });
+
+test("online weather and route estimates",async({page})=>{
+ const headers={"access-control-allow-origin":"*"};
+ await page.route("https://geocoding-api.open-meteo.com/**",route=>{
+ const name=new URL(route.request().url()).searchParams.get("name");
+ return route.fulfill({headers,json:{results:[{name,country:"United States",latitude:30,longitude:name==="Austin"?-97:-98}]}});
+ });
+ await page.route("https://api.open-meteo.com/**",route=>route.fulfill({headers,json:{timezone:"America/Chicago",current:{temperature_2m:20,wind_speed_10m:10,time:"2026-11-28T10:00"},daily:{time:["2026-11-28","2026-11-29","2026-11-30"],temperature_2m_min:[10,11,12],temperature_2m_max:[20,21,22],precipitation_probability_max:[5,10,15]}}}));
+ await page.route("https://routing.openstreetmap.de/**",route=>route.fulfill({headers,json:{code:"Ok",routes:[{distance:120000,duration:5400}]}}));
+ await page.goto("/");
+ await page.locator("#searchMode").selectOption("online");
+ await page.locator("#locationInput").fill("Austin");
+ await page.locator("#btnSearch").click();
+ await page.locator("#locationChoices button").click();
+ await page.locator("#loadWeather").click();
+ await expect(page.locator("#weatherResults")).toContainText("20 °C");
+ await page.locator("#originInput").fill("San Antonio");
+ await page.locator("#findOrigin").click();
+ await page.locator("#originChoices button").click();
+ await expect(page.locator("#trafficResults")).toContainText("90 minutes");
+ await expect(page.locator("#trafficResults")).toContainText("Not live traffic");
+});
