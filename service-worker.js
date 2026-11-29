@@ -1,7 +1,7 @@
 const PREFIX = "worldnav:" + self.registration.scope + ":";
-const CACHE = PREFIX + "v10";
+const CACHE = PREFIX + "v11";
 const urls = ["index.html", "manifest.json", "styles.css", "offline-data.json",
-  "js/visa.js", "js/travel.js", "js/geocoding.js", "js/app.js", "js/data.js", "js/destinations.js", "PRIVACY.md", "eagle.png", "icons/icon-192.png", "icons/icon-512.png"].map(p => new URL(p, self.registration.scope).href);
+  "js/visa.js", "js/travel.js", "js/geocoding.js", "js/app.js", "js/data.js", "js/destinations.js", "PRIVACY.md", "icons/icon-192.png", "icons/icon-512.png"].map(p => new URL(p, self.registration.scope).href);
 const index = urls[0];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(urls.map(url => new Request(url, {cache:"reload"})))));
@@ -20,8 +20,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope)) return;
   const navigation = request.mode === "navigate" && (url.pathname === new URL(self.registration.scope).pathname || url.pathname === new URL(index).pathname);
-  const eagle = new URL("eagle.png", self.registration.scope).href;
-  if (!navigation && !urls.includes(url.href) && url.href !== eagle) return;
+  if (!navigation && !urls.includes(url.href)) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const key = navigation ? index : url.href;
