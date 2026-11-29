@@ -41,3 +41,6 @@ test("HTML security baseline",()=>{
   assert.ok(!/<script\s*>|\sonclick\s*=|<script[^>]+src=["']https?:/i.test(html));
   assert.ok(!/\.innerHTML\s*=/.test(read("js/app.js")));
 });
+
+import {parseLocations} from "../js/geocoding.js";
+test("geocoding validates coordinates",()=>{assert.equal(parseLocations({results:[{name:"Accra",latitude:5.6,longitude:-0.2,country:"Ghana"},{name:"bad",latitude:999,longitude:0}]}).length,1);assert.deepEqual(parseLocations({}),[]);assert.throws(()=>parseLocations({error:true}));});
