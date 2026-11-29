@@ -5,3 +5,5 @@ WorldNav currently searches bundled demonstration data in the browser. In manual
 Weather and traffic examples are illustrative, not current. Verify travel documentation with official authorities.
 
 Online weather requests send the selected destination coordinates to Open-Meteo. Online driving estimates send selected origin and destination coordinates to the FOSSGIS OSRM service (routing.openstreetmap.de), using OpenStreetMap data. These requests are user initiated and not cached by the application service worker. Providers may log request metadata. Driving estimates are not live traffic. Public endpoints are for evaluation subject to provider usage policies; production use requires review.
+
+Travel-documentation inputs are processed locally in browser memory. WorldNav does not transmit or persist the checklist, request passport numbers, or automatically contact immigration authorities. Opening an official resource is a separate navigation subject to that site’s privacy policy.
