@@ -1,6 +1,6 @@
 # Live deployment acceptance
 
-Run the Live deployment acceptance workflow manually from main after GitHub Pages deployment completes. Verify the Pages deployment commit separately; the workflow tests the public URL, not necessarily the checkout commit. No provider mocks, retries, load tests or real personal data. One worker; nominally two geocoding, two weather and one routing request per run. Do not repeatedly rerun provider failures; review terms and quotas first.
+Run the Live deployment acceptance workflow manually from main after GitHub Pages deployment completes. Verify the Pages deployment commit separately; the workflow tests the public URL, not necessarily the checkout commit. No provider mocks, retries, load tests or real personal data. One worker; nominally three geocoding, two weather and one routing request per run. Do not repeatedly rerun provider failures; review terms and quotas first.
 
 ## Automated criteria
 
@@ -14,7 +14,7 @@ Run locally with npm ci --ignore-scripts, npx playwright install chromium, then 
 
 ## Evidence and triage
 
-Download live-acceptance-evidence from the run. Record run URL, date, tested URL, deployed commit, test outcome and any failure screenshots/traces. Traces contain synthetic inputs and public provider responses; do not use real personal data. Distinguish provider outage/rate limit, deployment mismatch, runner/network failure and application defect before remediation. A failed or skipped test is not a passed gate.
+Download live-acceptance-evidence from the run. Record run URL, date, tested URL, deployed commit, test outcome and any failure screenshots/traces. Traces contain synthetic inputs and public provider responses; do not use real personal data. Distinguish provider outage/rate limit, deployment mismatch, runner/network failure and application defect before remediation. Weather and routing are separate scenarios so a provider-specific failure does not block checking the other. HTTP 429 is a provider rate-limit failure and remains a failed acceptance gate; honor Retry-After and investigate provider capacity before another live attempt. A failed or skipped test is not a passed gate.
 
 ## Manual gates
 
