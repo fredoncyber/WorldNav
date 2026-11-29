@@ -1,47 +1,40 @@
-const CACHE_NAME = 'worldnav-hybrid-v1';
-const APP_SHELL = [
-  './',
-  './index.html',
-  './manifest.json',
-  './offline-data.json',
-  './icons/icon-192.png',
-  './icons/icon-512.png'
-];
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
+const PREFIX = "worldnav:" + self.registration.scope + ":";
+const CACHE = PREFIX + "v2";
+const urls = ["index.html", "manifest.json", "styles.css", "offline-data.json",
+  "icons/icon-192.png", "icons/icon-512.png"].map(p => new URL(p, self.registration.scope).href);
+const index = urls[0];
+self.addEventListener("install", event => {
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(urls)));
 });
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.map(k => k !== CACHE_NAME ? caches.delete(k) : null)))
-  );
-  self.clients.claim();
+self.addEventListener("activate", event => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) {
+      if ((key.startsWith(PREFIX) && key !== CACHE) || key === "worldnav-hybrid-v1") await caches.delete(key);
+    }
+    await self.clients.claim();
+  })());
 });
-
-self.addEventListener('fetch', (event) => {
-  const url = new URL(event.request.url);
-  if (APP_SHELL.some(path => url.pathname.endsWith(path.replace('./','/')))) {
-    event.respondWith(caches.match(event.request).then(resp => resp || fetch(event.request)));
-    return;
-  }
-  if (url.origin !== location.origin) {
-    event.respondWith(
-      fetch(event.request).then(resp => {
-        const copy = resp.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
-        return resp;
-      }).catch(() => caches.match(event.request))
-    );
-    return;
-  }
-  event.respondWith(
-    caches.match(event.request).then(cached => {
-      const fetchPromise = fetch(event.request).then(networkResp => {
-        caches.open(CACHE_NAME).then(cache => cache.put(event.request, networkResp.clone()));
-        return networkResp;
-      }).catch(() => cached);
-      return cached || fetchPromise;
-    })
-  );
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope)) return;
+  const navigation = request.mode === "navigate" && (url.pathname === new URL(self.registration.scope).pathname || url.pathname === new URL(index).pathname);
+  const eagle = new URL("eagle.png", self.registration.scope).href;
+  if (!navigation && !urls.includes(url.href) && url.href !== eagle) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const key = navigation ? index : url.href;
+    try {
+      const response = await fetch(request);
+      if (response.ok && response.type === "basic" && !response.redirected) {
+        try { await cache.put(key, response.clone()); } catch (error) { console.warn("Cache write failed", error); }
+        return response;
+      }
+      if (response.status < 500) return response;
+      return (await cache.match(key)) || response;
+    } catch {
+      return (await cache.match(key)) || new Response("Offline resource unavailable", {status:503});
+    }
+  })());
 });
