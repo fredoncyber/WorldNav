@@ -7,7 +7,6 @@
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#5D5CDE">
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@9.1.6/marked.min.js"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
   <script>
     tailwind.config = {
@@ -56,7 +55,7 @@
       <h2 class="text-3xl font-bold text-primary mb-3 tracking-wide">Explore. Discover. Navigate.</h2>
       <p class="text-gray-700 dark:text-gray-300 text-base leading-relaxed">
         WorldNav helps travelers explore the world smarter — find destinations, discover local attractions,
-        monitor live weather and traffic updates, and understand visa requirements before you go.
+        browse illustrative weather and traffic examples, and find guidance on verifying visa requirements.
         Whether you’re planning your next city escape or a cross-continent adventure, WorldNav keeps you informed and ready.
       </p>
     </div>
@@ -71,7 +70,7 @@
           <i class="fas fa-search text-primary mr-2"></i> Destination Search
         </h2>
         <div class="flex flex-col md:flex-row gap-4">
-          <input type="text" id="locationInput" placeholder="Enter a city or country"
+          <input type="text" id="locationInput" aria-label="Destination city or country" placeholder="Enter a city or country"
             class="flex-1 px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary bg-white dark:bg-gray-700">
           <button id="btnSearch" class="px-6 py-3 bg-primary hover:bg-primary-dark text-white rounded-lg font-medium transition-colors">
             <i class="fas fa-search mr-2"></i> Search
@@ -80,20 +79,22 @@
       </div>
     </section>
 
+    <p id="searchStatus" role="status" aria-live="polite" class="mb-4"></p>
+    <p class="mb-4 text-sm">Manual mode: local demonstration data only. Weather and traffic examples are not current conditions.</p>
     <!-- Category Cards -->
     <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 card-hover cursor-pointer" onclick="showSection('placesSection')">
+      <button type="button" class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 card-hover cursor-pointer" data-panel="placesSection">
         <div class="text-center"><i class="fas fa-map-marked-alt text-blue-600 text-3xl mb-2"></i><h3 class="text-lg font-semibold">Places & Activities</h3></div>
-      </div>
-      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 card-hover cursor-pointer" onclick="showSection('weatherSection')">
+      </button>
+      <button type="button" class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 card-hover cursor-pointer" data-panel="weatherSection">
         <div class="text-center"><i class="fas fa-cloud-sun text-yellow-600 text-3xl mb-2"></i><h3 class="text-lg font-semibold">Weather</h3></div>
-      </div>
-      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 card-hover cursor-pointer" onclick="showSection('trafficSection')">
+      </button>
+      <button type="button" class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 card-hover cursor-pointer" data-panel="trafficSection">
         <div class="text-center"><i class="fas fa-traffic-light text-red-600 text-3xl mb-2"></i><h3 class="text-lg font-semibold">Traffic</h3></div>
-      </div>
-      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 card-hover cursor-pointer" onclick="showSection('visaSection')">
+      </button>
+      <button type="button" class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 card-hover cursor-pointer" data-panel="visaSection">
         <div class="text-center"><i class="fas fa-passport text-green-600 text-3xl mb-2"></i><h3 class="text-lg font-semibold">Visa Info</h3></div>
-      </div>
+      </button>
     </section>
 
     <!-- Dynamic Sections -->
@@ -127,69 +128,109 @@
 
   <!-- SCRIPT -->
   <script>
-    document.addEventListener('DOMContentLoaded', async () => {
+    (() => {
+      "use strict";
       const $ = id => document.getElementById(id);
-      const sections = ['placesSection', 'weatherSection', 'trafficSection', 'visaSection'];
-      const hideSections = () => sections.forEach(id => $(id).classList.add('hidden'));
-      const showSection = id => { hideSections(); $(id).classList.remove('hidden'); };
-
-      async function loadOffline() {
+      const panels = ["places", "weather", "traffic", "visa"];
+      const normalize = value => String(value ?? "").normalize("NFKD")
+        .replace(/\p{M}/gu, "").toLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+      const matches = (name, query) => {
+        const n = normalize(name), q = normalize(query);
+        return Boolean(q) && (" " + n + " ").includes(" " + q + " ");
+      };
+      let pending = false;
+      let dataset;
+      function show(names) {
+        panels.forEach(p => $(p + "Section").classList.toggle("hidden", !names.includes(p)));
+      }
+      function render(panel, title, lines) {
+        const root = $(panel + "Results");
+        const heading = document.createElement("h3");
+        heading.className = "font-semibold text-lg mb-2";
+        heading.textContent = title;
+        const list = document.createElement("ul");
+        list.className = "space-y-2";
+        lines.forEach(line => {
+          const item = document.createElement("li");
+          item.textContent = String(line);
+          list.append(item);
+        });
+        root.replaceChildren(heading, list);
+      }
+      async function loadData() {
+        if (dataset) return dataset;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 10000);
         try {
-          const r = await fetch('./offline-data.json');
-          return await r.json();
-        } catch {
-          console.error("offline-data.json not found.");
-          return null;
+          const response = await fetch("./offline-data.json", {signal: controller.signal, cache: "no-cache"});
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          const data = (await response.json()).samples;
+          if (!data || !Array.isArray(data.destinations) || !data.weather ||
+              !Array.isArray(data.traffic_examples)) throw new Error("Invalid dataset");
+          dataset = data;
+          return data;
+        } finally { clearTimeout(timer); }
+      }
+      async function search(names = panels) {
+        if (pending) return;
+        const query = $("locationInput").value.trim();
+        show(names);
+        panels.forEach(p => render(p, "No result yet", []));
+        if (!normalize(query)) {
+          $("searchStatus").textContent = "Enter a destination first.";
+          $("locationInput").focus();
+          return;
+        }
+        pending = true;
+        $("btnSearch").disabled = true;
+        $("searchStatus").textContent = "Loading destination information…";
+        try {
+          const data = await loadData();
+          const candidates = data.destinations.filter(d => matches(d.name, query));
+          if (candidates.length !== 1) {
+            const message = candidates.length ? "Multiple matches. Enter a more specific city." :
+              "Destination unavailable in the local dataset.";
+            $("searchStatus").textContent = message;
+            panels.forEach(p => render(p, message, []));
+            return;
+          }
+          const d = candidates[0];
+          const city = d.name.split(",")[0].trim();
+          const array = value => Array.isArray(value) ? value : [];
+          render("places", d.name, [d.overview, "Attractions: " + array(d.top_attractions).join(", "),
+            "Local food: " + array(d.food).join(", "), "Best time: " + (d.best_time || "Unavailable"),
+            ...array(d.tips)].filter(Boolean));
+          const weatherKeys = Object.keys(data.weather).filter(k => matches(d.name, k));
+          const w = weatherKeys.length === 1 ? data.weather[weatherKeys[0]] : null;
+          render("weather", d.name, w ? ["Illustrative sample — not a live forecast.",
+            "Example conditions: " + w.now, ...array(w["3day"])] : ["No matching weather sample."]);
+          const routes = data.traffic_examples.filter(t => matches(t.from, city));
+          render("traffic", d.name, routes.length ? ["Illustrative routes — not live traffic.",
+            ...routes.map(t => t.from + " → " + t.to + ": " + t.advice)] : ["No matching route sample."]);
+          render("visa", "Visa verification required", [
+            "No verified visa determination is available.",
+            "Requirements depend on nationality, passport type, purpose and duration.",
+            "Consult the destination country's official immigration authority or consulate before travel."
+          ]);
+          $("searchStatus").textContent = "Showing local demonstration data for " + d.name + ".";
+        } catch (error) {
+          $("searchStatus").textContent = "Could not load destination data. Check your connection and try again.";
+          panels.forEach(p => render(p, "Data unavailable", []));
+          console.error("WorldNav data loading failed", error);
+        } finally {
+          pending = false;
+          $("btnSearch").disabled = false;
         }
       }
-
-      const data = await loadOffline();
-      if (!data) return;
-
-      $('btnSearch').addEventListener('click', () => {
-        const loc = $('locationInput').value.trim().toLowerCase();
-        const match = data.samples.destinations.find(d => d.name.toLowerCase().includes(loc)) || data.samples.destinations[0];
-
-        $('placesResults').innerHTML = marked.parse(
-          `# ${match.name}
-**Overview**: ${match.overview}
-
-**Top Attractions**
-${match.top_attractions.map(a => '- ' + a).join('\n')}
-
-**Local Food**
-${match.food.map(a => '- ' + a).join('\n')}
-
-**Best Time to Visit**: ${match.best_time}
-
-**Travel Tips**
-${match.tips.map(a => '- ' + a).join('\n')}`
-        );
-
-        const wkey = Object.keys(data.samples.weather).find(k => k.toLowerCase().includes(loc)) || Object.keys(data.samples.weather)[0];
-        const w = data.samples.weather[wkey];
-        $('weatherResults').innerHTML = marked.parse(
-          `### Weather — ${wkey}
-- Now: ${w.now}
-- Next 3 Days:
-${w["3day"].map(d => '- ' + d).join('\n')}`
-        );
-
-        const visaEntries = Object.entries(data.samples.visa);
-        const visaMatch = visaEntries.find(([key]) => key.toLowerCase().includes(match.name.split(',')[1]?.trim().toLowerCase())) || visaEntries[0];
-        $('visaResults').innerHTML = marked.parse(
-          `### Visa Information
-${visaMatch[0].replace(/_/g, ' → ')}  
-${visaMatch[1]}`
-        );
-
-        const traffic = data.samples.traffic_examples[Math.floor(Math.random() * data.samples.traffic_examples.length)];
-        $('trafficResults').innerHTML = marked.parse(`### Traffic — ${traffic.from} → ${traffic.to}\n${traffic.advice}`);
-
-        hideSections();
-        sections.forEach(id => $(id).classList.remove('hidden'));
+      $("btnSearch").addEventListener("click", () => search());
+      $("locationInput").addEventListener("keydown", event => {
+        if (event.key === "Enter") { event.preventDefault(); search(); }
       });
-    });
+      document.querySelectorAll("[data-panel]").forEach(button => {
+        button.addEventListener("click", () => search([button.dataset.panel.replace("Section", "")]));
+      });
+    })();
   </script>
 </body>
 </html>
