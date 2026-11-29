@@ -1,7 +1,7 @@
 import {normalize, matches} from "./destinations.js";
 import {loadData} from "./data.js";
 import {searchLocations} from "./geocoding.js";
-import {getWeather,getRoute} from "./travel.js";
+import {getWeather,getRoute,ProviderRateLimitError,weatherFailureMessage} from "./travel.js";
 import {setupVisa} from "./visa.js";
 setupVisa();
 (() => {
@@ -13,19 +13,32 @@ setupVisa();
       let generation=0;
       let weatherRequest=0,routeRequest=0;
       let weatherBusy=false, originBusy=false, routeBusy=false;
+      let weatherRetryUntil=0,weatherRateLimitNotice="";
       let lastWeather=-Infinity,lastOrigin=-Infinity,lastRoute=-Infinity,lastSearch=-Infinity;
       const cooldown=1000;
       $("forecastDays").addEventListener("change",()=>{weatherRequest++;if(selected)render("weather",locationLabel(selected),["Forecast length changed. Select Get weather."]);});
       const locationLabel=p=>[p.name,p.region,p.country].filter(Boolean).join(", ");
       $("loadWeather").addEventListener("click",async()=>{
-        if(!selected||mode.value!=="online"||weatherBusy||performance.now()-lastWeather<cooldown)return;
+        if(!selected||mode.value!=="online"||weatherBusy)return;
+        if(Date.now()<weatherRetryUntil){
+          render("weather",locationLabel(selected),[weatherRateLimitNotice]);
+          return;
+        }
+        if(performance.now()-lastWeather<cooldown)return;
         weatherBusy=true;lastWeather=performance.now();$("loadWeather").disabled=true;
         const location=selected, token=generation, request=++weatherRequest;
         render("weather",locationLabel(location),["Loading forecast…"]);
         try{
           const lines=await getWeather(location,Number($("forecastDays").value));
-          if(token===generation&&request===weatherRequest)render("weather",locationLabel(location),lines);
-        }catch{if(token===generation&&request===weatherRequest)render("weather",locationLabel(location),["Weather unavailable. Try again."]);}finally{weatherBusy=false;$("loadWeather").disabled=false;}
+          if(token===generation&&request===weatherRequest){weatherRetryUntil=0;weatherRateLimitNotice="";render("weather",locationLabel(location),lines);}
+        }catch(error){
+          if(error instanceof ProviderRateLimitError){
+            const seconds=error.retryAfterSeconds??60;
+            weatherRetryUntil=Date.now()+seconds*1000;
+            weatherRateLimitNotice=weatherFailureMessage(error);
+          }
+          if(token===generation&&request===weatherRequest)render("weather",locationLabel(location),[weatherFailureMessage(error)]);
+        }finally{weatherBusy=false;$("loadWeather").disabled=false;}
       });
       $("originInput").addEventListener("input",()=>{routeRequest++;$("originChoices").replaceChildren();render("traffic","Route",["Select an origin."]);});
       $("findOrigin").addEventListener("click",async()=>{
