@@ -19,3 +19,11 @@ Download live-acceptance-evidence from the run. Record run URL, date, tested URL
 ## Manual gates
 
 Test installation on supported physical Android/iOS devices, actual system theme, mobile usability, screen reader and zoom, and update across deployed versions. Verify government links and provider terms separately. Browser emulation does not certify physical device compatibility. No production approval until all release gates in RELEASE.md are satisfied.
+
+## Evidence history and final revision
+
+- [Run 46296458800](https://github.com/fredoncyber/WorldNav/actions/runs/46296458800): 4/4 passed **before PR #15** and is not final-revision approval.
+- [Run 46298251265](https://github.com/fredoncyber/WorldNav/actions/runs/46298251265): 3/4 passed after redesign; Open-Meteo forecast returned HTTP 429, with `Retry-After: 18055` recorded in browser trace.
+- PR #16 added diagnostics and split the combined route/weather test into independent tests. Final deployed acceptance is pending. Do not relabel an unavailable provider as a passed functional test.
+
+Record the actual Pages deployment revision independently from the workflow checkout SHA. After PR #17, wait for the service-worker update to activate before collecting final evidence.
