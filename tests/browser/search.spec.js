@@ -149,7 +149,7 @@ test("weather HTTP 429 displays rate-limit guidance without repeated requests",a
  const headers={"access-control-allow-origin":"*"};
  await page.route("https://geocoding-api.open-meteo.com/**",route=>route.fulfill({headers,json:{results:[{name:"Austin",admin1:"Texas",country:"United States",latitude:30.26,longitude:-97.74}]}}));
  let requests=0;
- await page.route("https://api.open-meteo.com/**",route=>{requests++;return route.fulfill({status:429,headers:{...headers,"retry-after":"3600"},body:"Rate limited"});});
+ await page.route("https://api.open-meteo.com/**",route=>{requests++;return route.fulfill({status:429,headers:{...headers,"retry-after":"3600","access-control-expose-headers":"retry-after"},body:"Rate limited"});});
  await page.goto("/");
  await page.locator("#searchMode").selectOption("online");
  await page.locator("#locationInput").fill("Austin");
