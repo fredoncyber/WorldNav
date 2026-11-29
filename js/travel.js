@@ -1,8 +1,38 @@
+export class ProviderRateLimitError extends Error {
+ constructor(retryAfterSeconds=null) {
+  super("Provider rate limit reached");
+  this.name="ProviderRateLimitError";
+  this.retryAfterSeconds=retryAfterSeconds;
+ }
+}
+function retryAfterSeconds(header) {
+ if(!header) return null;
+ const value=header.trim();
+ if(/^\d{1,7}$/.test(value)) {
+  const seconds=Number(value);
+  return seconds<=604800 ? seconds : null;
+ }
+ const date=Date.parse(value);
+ if(!Number.isFinite(date)) return null;
+ const seconds=Math.ceil((date-Date.now())/1000);
+ return seconds>=0&&seconds<=604800 ? seconds : null;
+}
+export function weatherFailureMessage(error) {
+ if(error instanceof ProviderRateLimitError) {
+  const seconds=error.retryAfterSeconds;
+  const wait=Number.isFinite(seconds)&&seconds>0
+   ? " Wait at least "+Math.ceil(seconds/60)+" minute(s) before retrying."
+   : " Please try again later.";
+  return "Weather provider rate limit reached (HTTP 429)."+wait;
+ }
+ return "Weather unavailable. Try again.";
+}
 export async function requestJSON(url) {
  const controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),12000);
  try {
  const response=await fetch(url,{signal:controller.signal,credentials:"omit",redirect:"error",cache:"no-store",referrerPolicy:"no-referrer"});
+ if(response.status===429) throw new ProviderRateLimitError(retryAfterSeconds(response.headers.get("Retry-After")));
  if(!response.ok) throw new Error("Provider unavailable");
  return await response.json();
  } finally {clearTimeout(timer);}
