@@ -6,8 +6,8 @@ export function parseLocations(payload) {
 }
 export async function searchLocations(query) {
  const name=query.trim();
- if(Date.now()<retryUntil) throw new ProviderRateLimitError(Math.ceil((retryUntil-Date.now())/1000));
  if(name.length<2 || name.length>120) throw new Error("Invalid query");
+ if(Date.now()<retryUntil) throw new ProviderRateLimitError(Math.ceil((retryUntil-Date.now())/1000));
  const url=new URL("https://geocoding-api.open-meteo.com/v1/search");
  url.search=new URLSearchParams({name,count:"10",language:"en",format:"json"});
  const controller=new AbortController();
@@ -16,7 +16,7 @@ export async function searchLocations(query) {
  const response=await fetch(url,{signal:controller.signal,credentials:"omit",redirect:"error",cache:"no-store",referrerPolicy:"no-referrer"});
  if(response.status===429) {
   const raw=response.headers.get("Retry-After");
-  const numeric=raw&&/^\\d{1,7}$/.test(raw.trim())?Number(raw.trim()):null;
+  const numeric=raw&&/^\d{1,7}$/.test(raw.trim())?Number(raw.trim()):null;
   const date=raw&&numeric===null?Date.parse(raw):NaN;
   const seconds=numeric!==null&&numeric>=0&&numeric<=604800?numeric:Number.isFinite(date)?Math.max(0,Math.min(604800,Math.ceil((date-Date.now())/1000))):null;
   const cooldown=seconds===null?60:seconds;
