@@ -91,3 +91,19 @@ test("visa checklist works without city search",async({page})=>{
  await page.locator("#visaDays").fill("15");
  await expect(page.locator("#visaChecklist")).toBeEmpty();
 });
+
+test("mismatched authority is not linked",async({page})=>{
+ await page.goto("/");
+ await page.locator('[data-panel="visaSection"]').click();
+ await page.locator("#visaNationality").fill("Ghana");
+ await page.locator("#visaDestination").fill("France");
+ await page.locator("#visaDays").fill("14");
+ await page.locator("#visaAuthority").selectOption("GB");
+ await page.getByRole("button",{name:"Prepare verification checklist"}).click();
+ await expect(page.locator("#visaChecklist a")).toHaveCount(0);
+ await expect(page.locator("#visaChecklist")).toContainText("No matching curated");
+});
+test("travel controls disabled without JavaScript",async({browser})=>{
+ const context=await browser.newContext({javaScriptEnabled:false});
+ try{const page=await context.newPage();await page.goto("http://127.0.0.1:8765/");await expect(page.locator("#visaNationality")).toBeDisabled();await expect(page.locator("#visaForm button")).toBeDisabled();}finally{await context.close();}
+});
