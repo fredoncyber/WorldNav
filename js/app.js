@@ -1,15 +1,50 @@
 import {normalize, matches} from "./destinations.js";
 import {loadData} from "./data.js";
 import {searchLocations} from "./geocoding.js";
+import {getWeather,getRoute} from "./travel.js";
 (() => {
       "use strict";
       const $ = id => document.getElementById(id);
       const panels = ["places", "weather", "traffic", "visa"];
       let pending = false;
       let selected = null;
+      let generation=0;
+      let weatherRequest=0,routeRequest=0;
+      const locationLabel=p=>[p.name,p.region,p.country].filter(Boolean).join(", ");
+      $("loadWeather").addEventListener("click",async()=>{
+        if(!selected||mode.value!=="online")return;
+        const location=selected, token=generation, request=++weatherRequest;
+        render("weather",locationLabel(location),["Loading forecast…"]);
+        try{
+          const lines=await getWeather(location,Number($("forecastDays").value));
+          if(token===generation&&request===weatherRequest)render("weather",locationLabel(location),lines);
+        }catch{if(token===generation&&request===weatherRequest)render("weather",locationLabel(location),["Weather unavailable. Try again."]);}
+      });
+      $("originInput").addEventListener("input",()=>{routeRequest++;$("originChoices").replaceChildren();render("traffic","Route",["Select an origin."]);});
+      $("findOrigin").addEventListener("click",async()=>{
+        if(!selected||mode.value!=="online")return;
+        const destination=selected,token=generation,request=++routeRequest;
+        const root=$("originChoices");root.replaceChildren();
+        render("traffic","Route",["Finding origin…"]);
+        try{
+          const locations=await searchLocations($("originInput").value);
+          if(token!==generation||request!==routeRequest)return;
+          render("traffic","Route",[locations.length?"Choose your origin.":"No origin found."]);
+          for(const origin of locations){
+            const button=document.createElement("button");button.type="button";button.className="destination-choice";button.textContent=locationLabel(origin);
+            button.addEventListener("click",async()=>{
+              const current=++routeRequest;root.replaceChildren();
+              const label=locationLabel(origin)+" → "+locationLabel(destination);
+              render("traffic",label,["Calculating route…"]);
+              try{const lines=await getRoute(origin,destination);if(token===generation&&current===routeRequest)render("traffic",label,lines);}
+              catch{if(token===generation&&current===routeRequest)render("traffic",label,["Driving route unavailable. Try another origin."]);}
+            });root.append(button);
+          }
+        }catch{if(token===generation&&request===routeRequest)render("traffic","Route",["Origin search unavailable. Enter a city and retry."]);}
+      });
       const mode = $("searchMode"), choices = $("locationChoices");
       function clearSelection() {
-        selected = null; choices.replaceChildren(); choices.classList.add("hidden");
+        generation++; selected = null; $("weatherControls").classList.add("hidden"); $("routeControls").classList.add("hidden"); $("originChoices").replaceChildren(); choices.replaceChildren(); choices.classList.add("hidden");
         show([]); $("searchStatus").textContent="";
       }
       mode.addEventListener("change",clearSelection);
@@ -18,8 +53,10 @@ import {searchLocations} from "./geocoding.js";
         const label=[location.name,location.region,location.country].filter(Boolean).join(", ");
         show(names);
         render("places",label,["Coordinates: "+location.latitude.toFixed(4)+", "+location.longitude.toFixed(4),"Source: Open-Meteo / GeoNames. Attractions not yet integrated."]);
-        render("weather",label,["Live weather not yet integrated."]);
-        render("traffic",label,["Live routing not yet integrated."]);
+        generation++; $("originChoices").replaceChildren();
+        $("weatherControls").classList.remove("hidden"); $("routeControls").classList.remove("hidden");
+        render("weather",label,["Choose forecast length and select Get weather."]);
+        render("traffic",label,["Enter an origin city to estimate driving distance and duration."]);
         render("visa",label,["No verified visa determination is available."]);
         $("searchStatus").textContent="Selected destination: "+label;
       }
