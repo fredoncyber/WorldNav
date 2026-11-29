@@ -2,3 +2,20 @@
 #searchMode{font:inherit;padding:.5rem;margin:.5rem;background:var(--surface);color:var(--ink)}.destination-choice{display:block;width:100%;text-align:left;padding:.75rem;margin:.5rem 0;background:var(--surface);border-radius:8px}
 
 .visa-form{display:grid;gap:.65rem;max-width:42rem;margin:1rem 0}.visa-form input,.visa-form select{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:6px;padding:.5rem;min-width:0}.visa-form button{margin-top:.5rem}#visaChecklist a{text-decoration:underline;overflow-wrap:anywhere}
+
+/* Consistent native controls and narrow-screen layout. */
+button,select,input{max-width:100%;min-height:44px}
+select{font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:.5rem}
+button[data-panel]{background:var(--surface);border-radius:12px;padding:1rem}
+button[data-panel][aria-pressed="true"]{border:2px solid var(--primary)}
+#loadWeather,#findOrigin,.visa-form button{background:#4b4bc8;color:white;border-radius:8px;padding:.65rem 1rem}
+#weatherControls,#routeControls{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-bottom:1rem}
+#originChoices{flex-basis:100%}
+#visaFields{display:grid;gap:.65rem;min-width:0;border:1px solid var(--line);border-radius:8px;padding:1rem}
+#searchMode{margin:.5rem 0}
+a{color:var(--primary)}
+.skip-link{position:absolute;left:1rem;top:0;transform:translateY(-150%);background:var(--surface);padding:.75rem;z-index:10}
+.skip-link:focus{transform:translateY(0)}
+main,section,fieldset{min-width:0;overflow-wrap:anywhere}
+@media(max-width:480px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.p-6{padding:1rem}header p{font-size:.875rem}#weatherControls,#routeControls{align-items:stretch;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
