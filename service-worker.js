@@ -1,10 +1,10 @@
 const PREFIX = "worldnav:" + self.registration.scope + ":";
-const CACHE = PREFIX + "v6";
+const CACHE = PREFIX + "v7";
 const urls = ["index.html", "manifest.json", "styles.css", "offline-data.json",
   "js/visa.js", "js/travel.js", "js/geocoding.js", "js/app.js", "js/data.js", "js/destinations.js", "PRIVACY.md", "icons/icon-192.png", "icons/icon-512.png"].map(p => new URL(p, self.registration.scope).href);
 const index = urls[0];
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(urls)));
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(urls.map(url => new Request(url, {cache:"reload"})))));
 });
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
@@ -25,6 +25,8 @@ self.addEventListener("fetch", event => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const key = navigation ? index : url.href;
+    const cached = await cache.match(key);
+    if (cached) return cached;
     try {
       const response = await fetch(request);
       if (response.ok && response.type === "basic" && !response.redirected) {
