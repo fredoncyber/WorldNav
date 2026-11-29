@@ -1,10 +1,42 @@
 import {normalize, matches} from "./destinations.js";
 import {loadData} from "./data.js";
+import {searchLocations} from "./geocoding.js";
 (() => {
       "use strict";
       const $ = id => document.getElementById(id);
       const panels = ["places", "weather", "traffic", "visa"];
       let pending = false;
+      let selected = null;
+      const mode = $("searchMode"), choices = $("locationChoices");
+      function clearSelection() {
+        selected = null; choices.replaceChildren(); choices.classList.add("hidden");
+        show([]); $("searchStatus").textContent="";
+      }
+      mode.addEventListener("change",clearSelection);
+      $("locationInput").addEventListener("input",clearSelection);
+      function showOnline(location,names) {
+        const label=[location.name,location.region,location.country].filter(Boolean).join(", ");
+        show(names);
+        render("places",label,["Coordinates: "+location.latitude.toFixed(4)+", "+location.longitude.toFixed(4),"Source: Open-Meteo / GeoNames. Attractions not yet integrated."]);
+        render("weather",label,["Live weather not yet integrated."]);
+        render("traffic",label,["Live routing not yet integrated."]);
+        render("visa",label,["No verified visa determination is available."]);
+        $("searchStatus").textContent="Selected destination: "+label;
+      }
+      async function onlineSearch(query,names) {
+        if(selected){showOnline(selected,names);return;}
+        choices.replaceChildren(); choices.classList.add("hidden");
+        const locations=await searchLocations(query);
+        if(!locations.length){$("searchStatus").textContent="No online destinations found.";return;}
+        const heading=document.createElement("h3");heading.textContent="Choose your destination";choices.append(heading);
+        for(const location of locations){
+          const button=document.createElement("button");button.type="button";button.className="destination-choice";
+          button.textContent=[location.name,location.region,location.country].filter(Boolean).join(", ")+" ("+location.latitude.toFixed(2)+", "+location.longitude.toFixed(2)+")";
+          button.addEventListener("click",()=>{selected=location;choices.classList.add("hidden");showOnline(location,names);});
+          choices.append(button);
+        }
+        choices.classList.remove("hidden");show([]);$("searchStatus").textContent="Select the correct destination.";
+      }
       function show(names) {
         panels.forEach(p => $(p + "Section").classList.toggle("hidden", !names.includes(p)));
       }
@@ -34,8 +66,10 @@ import {loadData} from "./data.js";
         }
         pending = true;
         $("btnSearch").disabled = true;
+        mode.disabled=true; $("locationInput").disabled=true;
         $("searchStatus").textContent = "Loading destination information…";
         try {
+          if(mode.value==="online"){await onlineSearch(query,names);return;}
           const data = await loadData();
           const candidates = data.destinations.filter(d => matches(d.name, query));
           if (candidates.length !== 1) {
@@ -71,6 +105,7 @@ import {loadData} from "./data.js";
         } finally {
           pending = false;
           $("btnSearch").disabled = false;
+          mode.disabled=false; $("locationInput").disabled=false;
         }
       }
       $("btnSearch").addEventListener("click", () => search());

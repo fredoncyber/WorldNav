@@ -43,3 +43,15 @@ test("failed data request is visible",async({browser})=>{
  await expect(page.locator("#btnSearch")).toBeEnabled();
  }finally{await context.close();}
 });
+
+test("online city selection uses explicit geographic match",async({page})=>{
+ await page.route("https://geocoding-api.open-meteo.com/**",route=>route.fulfill({json:{results:[{name:"Springfield",admin1:"Illinois",country:"United States",latitude:39.8,longitude:-89.6},{name:"Springfield",admin1:"Missouri",country:"United States",latitude:37.2,longitude:-93.3}]},headers:{"access-control-allow-origin":"*"}}));
+ await page.goto("/");
+ await page.locator("#searchMode").selectOption("online");
+ await page.locator("#locationInput").fill("Springfield");
+ await page.locator("#btnSearch").click();
+ await expect(page.locator(".destination-choice")).toHaveCount(2);
+ await page.getByRole("button",{name:/Springfield, Missouri/}).click();
+ await expect(page.locator("#placesResults")).toContainText("37.2000");
+ await expect(page.locator("#searchStatus")).toContainText("Missouri");
+});
