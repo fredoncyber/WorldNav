@@ -8,7 +8,7 @@ A checked item must be supported by final-release evidence from the actual deplo
 
 - [ ] Record passing quality, secret-scan, Lighthouse and any required security checks on the **final merge commit on main**, with run URLs and exact SHA.
 - [ ] Confirm deployed Pages revision and test desktop/mobile browsers, installation, offline reload, and upgrade from a prior service-worker version.
-- [ ] Record live geocoding, weather and routing provider connectivity, permitted usage, quotas, attribution, reliability plan and any commercial agreement in [PROVIDERS.md](PROVIDERS.md).
+- [ ] Record live geocoding, weather and routing provider connectivity, permitted usage, quotas, attribution, reliability plan and any commercial agreement in [PROVIDERS.md](PROVIDERS.md). PR #19 adds a compliance/reliability record and 429 diagnostics for geocoding and routing, but provider authorization and aggregate quota controls remain pending.
 - [ ] Verify curated government resources and the no-visa-eligibility disclaimer; record link-check date.
 - [ ] Complete keyboard, screen-reader, contrast and 200%/400% zoom accessibility checks on supported devices.
 - [ ] Review Lighthouse JSON/HTML artifacts and record actual performance, accessibility, best-practices and SEO scores; a successful workflow only means Lighthouse executed.

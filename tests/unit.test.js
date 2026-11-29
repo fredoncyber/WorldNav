@@ -71,3 +71,10 @@ test("privacy notice covers actual local checklist fields",()=>{
     assert.ok(privacy.toLowerCase().includes(field),field);
   assert.ok(privacy.includes("locally in browser memory"));
 });
+
+import {ProviderRateLimitError,providerFailureMessage} from "../js/travel.js";
+test("provider-specific 429 messages and generic failures remain distinct",()=>{
+ assert.equal(providerFailureMessage(new ProviderRateLimitError(120),"Routing"),"Routing provider rate limit reached (HTTP 429). Wait at least 2 minute(s) before retrying.");
+ assert.equal(providerFailureMessage(new ProviderRateLimitError(null),"City search"),"City search provider rate limit reached (HTTP 429). Please try again later.");
+ assert.equal(providerFailureMessage(new Error("offline"),"Routing"),"Routing unavailable. Try again.");
+});

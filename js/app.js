@@ -1,7 +1,7 @@
 import {normalize, matches} from "./destinations.js";
 import {loadData} from "./data.js";
 import {searchLocations} from "./geocoding.js";
-import {getWeather,getRoute,ProviderRateLimitError,weatherFailureMessage} from "./travel.js";
+import {getWeather,getRoute,ProviderRateLimitError,weatherFailureMessage,providerFailureMessage} from "./travel.js";
 import {setupVisa} from "./visa.js";
 setupVisa();
 (() => {
@@ -14,6 +14,7 @@ setupVisa();
       let weatherRequest=0,routeRequest=0;
       let weatherBusy=false, originBusy=false, routeBusy=false;
       let weatherRetryUntil=0,weatherRateLimitNotice="";
+      let routeRetryUntil=0,routeRateLimitNotice="";
       let lastWeather=-Infinity,lastOrigin=-Infinity,lastRoute=-Infinity,lastSearch=-Infinity;
       const cooldown=1000;
       $("forecastDays").addEventListener("change",()=>{weatherRequest++;if(selected)render("weather",locationLabel(selected),["Forecast length changed. Select Get weather."]);});
@@ -42,7 +43,9 @@ setupVisa();
       });
       $("originInput").addEventListener("input",()=>{routeRequest++;$("originChoices").replaceChildren();render("traffic","Route",["Select an origin."]);});
       $("findOrigin").addEventListener("click",async()=>{
-        if(!selected||mode.value!=="online"||originBusy||routeBusy||performance.now()-lastOrigin<cooldown)return;
+        if(!selected||mode.value!=="online"||originBusy||routeBusy)return;
+        if(Date.now()<routeRetryUntil){render("traffic","Route",[routeRateLimitNotice]);return;}
+        if(performance.now()-lastOrigin<cooldown)return;
         if($("originInput").value.trim().length<2){render("traffic","Route",["Enter at least two characters."]);return;}
         originBusy=true;lastOrigin=performance.now();$("findOrigin").disabled=true;
         const destination=selected,token=generation,request=++routeRequest;
@@ -60,8 +63,16 @@ setupVisa();
               const current=++routeRequest;root.replaceChildren();
               const label=locationLabel(origin)+" → "+locationLabel(destination);
               render("traffic",label,["Calculating route…"]);
-              try{const lines=await getRoute(origin,destination);if(token===generation&&current===routeRequest)render("traffic",label,lines);}
-              catch{if(token===generation&&current===routeRequest)render("traffic",label,["Driving route unavailable. Try another origin."]);}finally{routeBusy=false;$("findOrigin").disabled=false;}
+              try{
+                const lines=await getRoute(origin,destination);
+                if(token===generation&&current===routeRequest){routeRetryUntil=0;routeRateLimitNotice="";render("traffic",label,lines);}
+              }catch(error){
+                if(error instanceof ProviderRateLimitError){
+                  routeRetryUntil=Date.now()+(error.retryAfterSeconds??60)*1000;
+                  routeRateLimitNotice=providerFailureMessage(error,"Routing");
+                }
+                if(token===generation&&current===routeRequest)render("traffic",label,[error instanceof ProviderRateLimitError?routeRateLimitNotice:"Driving route unavailable. Try another origin."]);
+              }finally{routeBusy=false;$("findOrigin").disabled=false;}
             });root.append(button);
           }
         }catch{if(token===generation&&request===routeRequest)render("traffic","Route",["Origin search unavailable. Enter a city and retry."]);}finally{originBusy=false;if(!routeBusy)$("findOrigin").disabled=false;}
@@ -166,7 +177,9 @@ setupVisa();
           ]);
           $("searchStatus").textContent = "Showing local demonstration data for " + d.name + ".";
         } catch (error) {
-          $("searchStatus").textContent = "Could not load destination data. Check your connection and try again.";
+          $("searchStatus").textContent = mode.value==="online"
+            ? error instanceof ProviderRateLimitError?providerFailureMessage(error,"City search"):"Online destination search unavailable. Check your connection and try again."
+            : "Could not load destination data. Check your connection and try again.";
           panels.forEach(p => render(p, "Data unavailable", []));
           console.warn("WorldNav data loading failed");
         } finally {
