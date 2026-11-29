@@ -7,10 +7,21 @@ async function selectCity(page,city,match){
  await page.locator("#locationChoices button").filter({hasText:match}).first().click();
  await expect(page.locator("#searchStatus")).toContainText("Selected destination:");
 }
-test("live destination, weather, navigation and driving estimates",async({page})=>{
+test("live destination selection and driving estimates",async({page})=>{
  await open(page);
  await selectCity(page,"Austin",/Austin, Texas, United States/);
  await expect(page.locator("#placesResults")).toContainText("Open-Meteo");
+ await page.locator('[data-panel="trafficSection"]').click();
+ await page.locator("#originInput").fill("San Antonio");
+ await page.locator("#findOrigin").click();
+ await page.locator("#originChoices button").filter({hasText:/San Antonio, Texas, United States/}).first().click();
+ await expect(page.locator("#trafficResults")).toContainText(/Distance: [1-9][0-9.]* km/);
+ await expect(page.locator("#trafficResults")).toContainText(/Estimated driving time: [1-9][0-9]* minutes/);
+ await expect(page.locator("#trafficResults")).toContainText("Not live traffic");
+});
+test("live weather, forecast lengths and feature navigation",async({page})=>{
+ await open(page);
+ await selectCity(page,"Austin",/Austin, Texas, United States/);
  await page.locator("#loadWeather").click();
  await expect(page.locator("#weatherResults")).toContainText("Current model estimate:");
  await expect(page.locator("#weatherResults li")).toHaveCount(6);
@@ -22,13 +33,6 @@ test("live destination, weather, navigation and driving estimates",async({page})
  await page.locator('[data-panel="placesSection"]').click();
  await page.locator('[data-panel="weatherSection"]').click();
  await expect(page.locator("#weatherResults li")).toHaveCount(10);
- await page.locator('[data-panel="trafficSection"]').click();
- await page.locator("#originInput").fill("San Antonio");
- await page.locator("#findOrigin").click();
- await page.locator("#originChoices button").filter({hasText:/San Antonio, Texas, United States/}).first().click();
- await expect(page.locator("#trafficResults")).toContainText(/Distance: [1-9][0-9.]* km/);
- await expect(page.locator("#trafficResults")).toContainText(/Estimated driving time: [1-9][0-9]* minutes/);
- await expect(page.locator("#trafficResults")).toContainText("Not live traffic");
 });
 test("local visa checklist and matching authority",async({page})=>{
  await open(page);
