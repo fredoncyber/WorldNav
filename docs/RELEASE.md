@@ -27,7 +27,7 @@ PR 11 merge: c3d768d91e48b50a945e18a7efb2d970f70537f2. Prior PR checks passed: [
 1. Run all checks on the final commit and main; record run URLs and commit SHA.
 2. Run the manual deployment checklist below on the published site, not just localhost.
 3. Review provider terms and record approval in PROVIDERS.md; confirm intended commercial/noncommercial use and expected request volume.
-4. Download the dependency-lock artifact from the manual workflow, review it, commit package-lock.json through a PR, and switch CI to npm ci only after that file exists.
+4. Review the committed package-lock.json and verify npm ci and the dependency audit pass on the final commit. Record evidence before marking the gate complete.
 5. Obtain maintainer decisions on software license, image rights, privacy and release approval. Until all gates pass, retain evaluation-candidate designation.
 
 | Deployed acceptance check | Expected result | Evidence/status |
@@ -42,3 +42,5 @@ PR 11 merge: c3d768d91e48b50a945e18a7efb2d970f70537f2. Prior PR checks passed: [
 | Privacy/network inspection | No passport details transmitted; only documented provider requests | Pending |
 
 Record device/browser, date, observed result and evidence for each check. Do not mark a gate passed merely because a workflow ran.
+
+Dependency lock candidate supplied by maintainer and structurally reviewed; npm ci validation pending PR 13 checks.

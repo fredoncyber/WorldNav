@@ -25,7 +25,7 @@ python3 -m http.server 8765
 # Open http://localhost:8765
 npm run check
 npm test
-npm install --ignore-scripts
+npm ci --ignore-scripts
 npx playwright install chromium
 npm run test:browser
 ```
@@ -38,7 +38,7 @@ See [architecture](docs/ARCHITECTURE.md), [release checklist](docs/RELEASE.md), 
 
 ## Release verification
 
-Review the [release acceptance checklist](docs/RELEASE.md) and [Lighthouse workflow](https://github.com/fredoncyber/WorldNav/actions/workflows/lighthouse.yml). Passing automated checks does not certify the deployed application. A manual dependency-lock workflow generates a reviewable lockfile artifact; commit the reviewed lockfile before switching to npm ci.
+Review the [release acceptance checklist](docs/RELEASE.md) and [Lighthouse workflow](https://github.com/fredoncyber/WorldNav/actions/workflows/lighthouse.yml). Passing automated checks does not certify the deployed application. The committed lockfile is used by npm ci. Review dependency updates and regenerate the lockfile deliberately.
 
 ## Limitations
 
