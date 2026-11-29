@@ -161,3 +161,48 @@ test("weather HTTP 429 displays rate-limit guidance without repeated requests",a
  await page.locator("#loadWeather").click();
  expect(requests).toBe(1);
 });
+
+test("geocoding HTTP 429 is explained and repeated searches do not recontact the provider",async({page})=>{
+ const headers={"access-control-allow-origin":"*","access-control-expose-headers":"retry-after"};
+ let requests=0;
+ await page.route("https://geocoding-api.open-meteo.com/**",route=>{
+   requests++;
+   return route.fulfill({status:429,headers:{...headers,"retry-after":"3600"},body:"Rate limited"});
+ });
+ await page.goto("/");
+ await page.locator("#searchMode").selectOption("online");
+ await page.locator("#locationInput").fill("Austin");
+ await page.locator("#btnSearch").click();
+ await expect(page.locator("#searchStatus")).toContainText("City search provider rate limit reached (HTTP 429)");
+ await expect(page.locator("#searchStatus")).toContainText("60 minute(s)");
+ await page.locator("#locationInput").fill("Dallas");
+ await page.locator("#btnSearch").click();
+ await expect(page.locator("#searchStatus")).toContainText("rate limit reached (HTTP 429)");
+ expect(requests).toBe(1);
+});
+test("routing HTTP 429 is explained and repeated requests are suppressed",async({page})=>{
+ const headers={"access-control-allow-origin":"*","access-control-expose-headers":"retry-after"};
+ await page.route("https://geocoding-api.open-meteo.com/**",route=>{
+  const name=new URL(route.request().url()).searchParams.get("name");
+  return route.fulfill({headers,json:{results:[{name,admin1:"Texas",country:"United States",latitude:name==="Austin"?30:29,longitude:-97}]}});
+ });
+ let requests=0;
+ await page.route("https://routing.openstreetmap.de/**",route=>{
+   requests++;
+   return route.fulfill({status:429,headers:{...headers,"retry-after":"3600"},body:"Rate limited"});
+ });
+ await page.goto("/");
+ await page.locator("#searchMode").selectOption("online");
+ await page.locator("#locationInput").fill("Austin");
+ await page.locator("#btnSearch").click();
+ await page.locator("#locationChoices button").click();
+ await page.locator("#originInput").fill("San Antonio");
+ await page.locator("#findOrigin").click();
+ await page.locator("#originChoices button").click();
+ await expect(page.locator("#trafficResults")).toContainText("Routing provider rate limit reached (HTTP 429)");
+ await expect(page.locator("#trafficResults")).toContainText("60 minute(s)");
+ await page.locator("#originInput").fill("Houston");
+ await page.locator("#findOrigin").click();
+ await expect(page.locator("#trafficResults")).toContainText("Routing provider rate limit reached (HTTP 429)");
+ expect(requests).toBe(1);
+});
