@@ -131,3 +131,16 @@ test("online results survive navigation and forecast changes invalidate stale da
  await expect(page.locator("#weatherResults")).toContainText("Forecast length changed");
  await expect(page.locator("#weatherResults")).not.toContainText("2026-12-07");
 });
+
+test("mobile layout and keyboard navigation",async({page})=>{
+ await page.setViewportSize({width:320,height:720});
+ await page.goto("/");
+ await page.keyboard.press("Tab");
+ await expect(page.getByRole("link",{name:"Skip to main content"})).toBeFocused();
+ await page.keyboard.press("Enter");
+ await expect(page.locator("#mainContent")).toBeFocused();
+ await page.locator('[data-panel="visaSection"]').click();
+ await expect(page.locator('[data-panel="visaSection"]')).toHaveAttribute("aria-pressed","true");
+ await expect(page.locator("#visaNationality")).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+});
