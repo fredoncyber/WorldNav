@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>WorldNav - Global Travel Companion</title>
   <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#5D5CDE">
+  <meta name="theme-color" content="#0F172A">
   <link rel="stylesheet" href="./styles.css">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
 </head>
@@ -15,37 +15,32 @@
 
   <a class="skip-link" href="#mainContent">Skip to main content</a>
   <!-- HEADER -->
-  <header class="gradient-bg text-white p-4 shadow-lg">
+  <header class="site-header">
     <div class="max-w-6xl mx-auto flex items-center justify-between">
       <div class="flex items-center space-x-3">
-        <img src="./icons/icon-192.png" alt="WorldNav Logo" width="56" height="56" class="w-14 h-14 rounded-full shadow-md">
+        <img src="./icons/icon-192.png" alt="WorldNav Logo" width="44" height="44">
         <h1 class="text-2xl font-bold">WorldNav</h1>
       </div>
-      <p class="text-sm opacity-80">Your Global Travel Companion</p>
+      <p class="text-sm opacity-80">Travel intelligence · Evaluation candidate</p>
     </div>
   </header>
 
   <!-- HERO / INTRO -->
-  <section class="hero">
-    <img src="./eagle.png" alt="" width="140" height="140">
-
-    <div class="relative max-w-4xl mx-auto px-4">
-      <h2 class="text-3xl font-bold text-primary mb-3 tracking-wide">Explore. Discover. Navigate.</h2>
-      <p class="text-gray-700 dark:text-gray-300 text-base leading-relaxed">
-        WorldNav helps travelers explore the world smarter — find destinations, explore sample local attractions,
-        check online weather and estimated driving routes, and prepare travel-document verification checklists.
-        Whether you’re planning your next city escape or a cross-continent adventure, WorldNav keeps you informed and ready.
-      </p>
+  <section class="hero" aria-labelledby="introTitle">
+    <div class="max-w-6xl">
+      <p class="eyebrow">PLAN WITH CONFIDENCE</p>
+      <h2 id="introTitle">Travel intelligence for global travelers.</h2>
+      <p>Explore destinations, check weather and driving estimates, and prepare your travel-document checklist.</p>
     </div>
   </section>
 
   <!-- MAIN CONTENT -->
   <main id="mainContent" tabindex="-1" class="max-w-6xl mx-auto p-4">
     <!-- Search -->
-    <section class="mb-8">
+    <section class="mb-8 search-section">
       <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
         <h2 class="text-xl font-semibold mb-4 flex items-center">
-          <span aria-hidden="true" class="feature-symbol">⌕</span> Destination Search
+          Destination search
         </h2>
         <label for="searchMode">Search mode</label>
 <select id="searchMode"><option value="manual">Manual — offline examples</option><option value="online">Online — global city search</option></select>
@@ -54,7 +49,7 @@
           <input type="text" id="locationInput" maxlength="120" aria-label="Destination city or town" placeholder="Enter a city or town"
             class="flex-1 px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary bg-white dark:bg-gray-700">
           <button id="btnSearch" class="px-6 py-3 bg-primary hover:bg-primary-dark text-white rounded-lg font-medium transition-colors">
-            <span aria-hidden="true" class="feature-symbol">⌕</span> Search
+            Search
           </button>
         </div>
       </div>
@@ -63,42 +58,43 @@
     <p id="searchStatus" role="status" aria-live="polite" class="mb-4"></p>
     <p class="mb-4 text-sm">Manual mode uses local examples. Weather and traffic examples are not current conditions.</p>
     <section id="locationChoices" class="hidden mb-4" aria-label="Choose a destination"></section>
+<h2 class="tools-heading">Travel tools</h2>
 <!-- Category Cards -->
     <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
       <button type="button" class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 card-hover cursor-pointer" aria-pressed="false" data-panel="placesSection">
-        <div class="text-center"><span aria-hidden="true" class="feature-symbol">🗺️</span><h3 class="text-lg font-semibold">Places & Activities</h3></div>
+        <svg class="feature-icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg><span class="tool-copy"><span class="tool-title">Destinations</span><span class="tool-description">City details and local examples</span></span>
       </button>
-      <button type="button" class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 card-hover cursor-pointer" data-panel="weatherSection">
-        <div class="text-center"><span aria-hidden="true" class="feature-symbol">⛅</span><h3 class="text-lg font-semibold">Weather</h3></div>
+      <button type="button" class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 card-hover cursor-pointer" aria-pressed="false" data-panel="weatherSection">
+        <svg class="feature-icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h11a4 4 0 0 0 0-8h-1a6 6 0 0 0-11-1 4.5 4.5 0 0 0 1 9z"/></svg><span class="tool-copy"><span class="tool-title">Weather</span><span class="tool-description">Current, 3-day and 7-day forecasts</span></span>
       </button>
-      <button type="button" class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 card-hover cursor-pointer" data-panel="trafficSection">
-        <div class="text-center"><span aria-hidden="true" class="feature-symbol">🚦</span><h3 class="text-lg font-semibold">Traffic</h3></div>
+      <button type="button" class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 card-hover cursor-pointer" aria-pressed="false" data-panel="trafficSection">
+        <svg class="feature-icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17v3M19 17v3M3 13l2-7h14l2 7v4H3zM3 13h18M7 15h1M16 15h1"/></svg><span class="tool-copy"><span class="tool-title">Driving estimates</span><span class="tool-description">Distance and estimated travel time</span></span>
       </button>
-      <button type="button" class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 card-hover cursor-pointer" data-panel="visaSection">
-        <div class="text-center"><span aria-hidden="true" class="feature-symbol">🛂</span><h3 class="text-lg font-semibold">Visa Info</h3></div>
+      <button type="button" class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 card-hover cursor-pointer" aria-pressed="false" data-panel="visaSection">
+        <svg class="feature-icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16h6"/></svg><span class="tool-copy"><span class="tool-title">Visa checklist</span><span class="tool-description">Prepare document verification</span></span>
       </button>
     </section>
 
     <!-- Dynamic Sections -->
     <section id="placesSection" class="hidden bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-8">
-      <h2 class="text-xl font-semibold mb-4 flex items-center"><span aria-hidden="true" class="feature-symbol">🗺️</span> Places & Activities</h2>
+      <h2 class="text-xl font-semibold mb-4 flex items-center"><svg class="feature-icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg> Places & Activities</h2>
       <div id="placesResults"></div>
     </section>
 
     <section id="weatherSection" class="hidden bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-8">
-      <h2 class="text-xl font-semibold mb-4 flex items-center"><span aria-hidden="true" class="feature-symbol">⛅</span> Weather</h2>
+      <h2 class="text-xl font-semibold mb-4 flex items-center"><svg class="feature-icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h11a4 4 0 0 0 0-8h-1a6 6 0 0 0-11-1 4.5 4.5 0 0 0 1 9z"/></svg> Weather</h2>
       <div id="weatherControls" class="hidden"><label for="forecastDays">Forecast length</label> <select id="forecastDays"><option value="3">3 days</option><option value="7">7 days</option></select><button id="loadWeather" type="button">Get weather</button></div>
 <div id="weatherResults" role="status"></div>
     </section>
 
     <section id="trafficSection" class="hidden bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-8">
-      <h2 class="text-xl font-semibold mb-4 flex items-center"><span aria-hidden="true" class="feature-symbol">🚦</span> Driving estimates (not live traffic)</h2>
+      <h2 class="text-xl font-semibold mb-4 flex items-center"><svg class="feature-icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17v3M19 17v3M3 13l2-7h14l2 7v4H3zM3 13h18M7 15h1M16 15h1"/></svg> Driving estimates (not live traffic)</h2>
       <div id="routeControls" class="hidden"><label for="originInput">Origin city</label> <input id="originInput" maxlength="120"><button id="findOrigin" type="button">Find origin</button><div id="originChoices"></div></div>
 <div id="trafficResults" role="status"></div>
     </section>
 
     <section id="visaSection" class="hidden bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-8">
-      <h2 class="text-xl font-semibold mb-4 flex items-center"><span aria-hidden="true" class="feature-symbol">🛂</span> Visa Requirements</h2>
+      <h2 class="text-xl font-semibold mb-4 flex items-center"><svg class="feature-icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16h6"/></svg> Visa verification checklist</h2>
       <div id="visaResults"></div>
 <form id="visaForm" class="visa-form" autocomplete="off">
 <fieldset id="visaFields" disabled>
@@ -118,11 +114,11 @@
   <!-- FOOTER -->
   <footer class="bg-gray-100 dark:bg-gray-800 mt-12 py-8">
     <div class="max-w-6xl mx-auto text-center text-gray-600 dark:text-gray-400">
-      <span aria-hidden="true" class="feature-symbol">🌐</span> WorldNav — Making global travel easier and smarter
+      <strong>WorldNav</strong> · Travel intelligence for global travelers
     </div>
   <p id="offlineStatus" role="status"></p>
   <p id="updateStatus" role="status"></p>
-  <p><a href="./PRIVACY.md">Privacy notice</a></p>
+  <p><a href="./PRIVACY.md">Privacy notice</a> · <a href="https://github.com/fredoncyber/WorldNav/blob/main/docs/PROVIDERS.md">Data sources</a></p><p class="text-sm">Evaluation candidate · Driving estimates exclude live congestion. Verify travel requirements with official authorities.</p>
   </footer>
 
   <!-- SCRIPT -->
