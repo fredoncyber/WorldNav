@@ -1,7 +1,7 @@
 const PREFIX = "worldnav:" + self.registration.scope + ":";
-const CACHE = PREFIX + "v2";
+const CACHE = PREFIX + "v3";
 const urls = ["index.html", "manifest.json", "styles.css", "offline-data.json",
-  "icons/icon-192.png", "icons/icon-512.png"].map(p => new URL(p, self.registration.scope).href);
+  "js/app.js", "js/data.js", "js/destinations.js", "PRIVACY.md", "icons/icon-192.png", "icons/icon-512.png"].map(p => new URL(p, self.registration.scope).href);
 const index = urls[0];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(urls)));

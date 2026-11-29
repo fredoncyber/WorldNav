@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>WorldNav - Global Travel Companion</title>
   <link rel="manifest" href="./manifest.json">
@@ -45,7 +47,7 @@
           <span aria-hidden="true" class="feature-symbol">⌕</span> Destination Search
         </h2>
         <div class="flex flex-col md:flex-row gap-4">
-          <input type="text" id="locationInput" aria-label="Destination city or country" placeholder="Enter a city or country"
+          <input type="text" id="locationInput" maxlength="120" aria-label="Destination city or country" placeholder="Enter a city or country"
             class="flex-1 px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary bg-white dark:bg-gray-700">
           <button id="btnSearch" class="px-6 py-3 bg-primary hover:bg-primary-dark text-white rounded-lg font-medium transition-colors">
             <span aria-hidden="true" class="feature-symbol">⌕</span> Search
@@ -100,121 +102,10 @@
       <span aria-hidden="true" class="feature-symbol">🌐</span> WorldNav — Making global travel easier and smarter
     </div>
   <p id="offlineStatus" role="status"></p>
+  <p><a href="./PRIVACY.md">Privacy notice</a></p>
   </footer>
 
   <!-- SCRIPT -->
-  <script>
-    (() => {
-      "use strict";
-      const $ = id => document.getElementById(id);
-      const panels = ["places", "weather", "traffic", "visa"];
-      const normalize = value => String(value ?? "").normalize("NFKD")
-        .replace(/\p{M}/gu, "").toLowerCase()
-        .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-      const matches = (name, query) => {
-        const n = normalize(name), q = normalize(query);
-        return Boolean(q) && (" " + n + " ").includes(" " + q + " ");
-      };
-      let pending = false;
-      let dataset;
-      function show(names) {
-        panels.forEach(p => $(p + "Section").classList.toggle("hidden", !names.includes(p)));
-      }
-      function render(panel, title, lines) {
-        const root = $(panel + "Results");
-        const heading = document.createElement("h3");
-        heading.className = "font-semibold text-lg mb-2";
-        heading.textContent = title;
-        const list = document.createElement("ul");
-        list.className = "space-y-2";
-        lines.forEach(line => {
-          const item = document.createElement("li");
-          item.textContent = String(line);
-          list.append(item);
-        });
-        root.replaceChildren(heading, list);
-      }
-      async function loadData() {
-        if (dataset) return dataset;
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 10000);
-        try {
-          const response = await fetch("./offline-data.json", {signal: controller.signal, cache: "no-cache"});
-          if (!response.ok) throw new Error("HTTP " + response.status);
-          const data = (await response.json()).samples;
-          if (!data || !Array.isArray(data.destinations) || !data.weather ||
-              !Array.isArray(data.traffic_examples)) throw new Error("Invalid dataset");
-          dataset = data;
-          return data;
-        } finally { clearTimeout(timer); }
-      }
-      async function search(names = panels) {
-        if (pending) return;
-        const query = $("locationInput").value.trim();
-        show(names);
-        panels.forEach(p => render(p, "No result yet", []));
-        if (!normalize(query)) {
-          $("searchStatus").textContent = "Enter a destination first.";
-          $("locationInput").focus();
-          return;
-        }
-        pending = true;
-        $("btnSearch").disabled = true;
-        $("searchStatus").textContent = "Loading destination information…";
-        try {
-          const data = await loadData();
-          const candidates = data.destinations.filter(d => matches(d.name, query));
-          if (candidates.length !== 1) {
-            const message = candidates.length ? "Multiple matches. Enter a more specific city." :
-              "Destination unavailable in the local dataset.";
-            $("searchStatus").textContent = message;
-            panels.forEach(p => render(p, message, []));
-            return;
-          }
-          const d = candidates[0];
-          const city = d.name.split(",")[0].trim();
-          const array = value => Array.isArray(value) ? value : [];
-          render("places", d.name, [d.overview, "Attractions: " + array(d.top_attractions).join(", "),
-            "Local food: " + array(d.food).join(", "), "Best time: " + (d.best_time || "Unavailable"),
-            ...array(d.tips)].filter(Boolean));
-          const weatherKeys = Object.keys(data.weather).filter(k => matches(d.name, k));
-          const w = weatherKeys.length === 1 ? data.weather[weatherKeys[0]] : null;
-          render("weather", d.name, w ? ["Illustrative sample — not a live forecast.",
-            "Example conditions: " + w.now, ...array(w["3day"])] : ["No matching weather sample."]);
-          const routes = data.traffic_examples.filter(t => matches(t.from, city));
-          render("traffic", d.name, routes.length ? ["Illustrative routes — not live traffic.",
-            ...routes.map(t => t.from + " → " + t.to + ": " + t.advice)] : ["No matching route sample."]);
-          render("visa", "Visa verification required", [
-            "No verified visa determination is available.",
-            "Requirements depend on nationality, passport type, purpose and duration.",
-            "Consult the destination country's official immigration authority or consulate before travel."
-          ]);
-          $("searchStatus").textContent = "Showing local demonstration data for " + d.name + ".";
-        } catch (error) {
-          $("searchStatus").textContent = "Could not load destination data. Check your connection and try again.";
-          panels.forEach(p => render(p, "Data unavailable", []));
-          console.error("WorldNav data loading failed", error);
-        } finally {
-          pending = false;
-          $("btnSearch").disabled = false;
-        }
-      }
-      $("btnSearch").addEventListener("click", () => search());
-      $("locationInput").addEventListener("keydown", event => {
-        if (event.key === "Enter") { event.preventDefault(); search(); }
-      });
-      document.querySelectorAll("[data-panel]").forEach(button => {
-        button.addEventListener("click", () => search([button.dataset.panel.replace("Section", "")]));
-      });
-    })();
-  </script>
-  <script>
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./service-worker.js").catch(error => {
-        console.warn("WorldNav offline setup failed", error);
-        document.getElementById("offlineStatus").textContent = "Offline setup unavailable. Online search remains available.";
-      });
-    }
-  </script>
+  <script type="module" src="./js/app.js"></script>
 </body>
 </html>
