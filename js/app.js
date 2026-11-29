@@ -12,19 +12,26 @@ setupVisa();
       let selected = null;
       let generation=0;
       let weatherRequest=0,routeRequest=0;
+      let weatherBusy=false, originBusy=false, routeBusy=false;
+      let lastWeather=-Infinity,lastOrigin=-Infinity,lastRoute=-Infinity,lastSearch=-Infinity;
+      const cooldown=1000;
+      $("forecastDays").addEventListener("change",()=>{weatherRequest++;if(selected)render("weather",locationLabel(selected),["Forecast length changed. Select Get weather."]);});
       const locationLabel=p=>[p.name,p.region,p.country].filter(Boolean).join(", ");
       $("loadWeather").addEventListener("click",async()=>{
-        if(!selected||mode.value!=="online")return;
+        if(!selected||mode.value!=="online"||weatherBusy||performance.now()-lastWeather<cooldown)return;
+        weatherBusy=true;lastWeather=performance.now();$("loadWeather").disabled=true;
         const location=selected, token=generation, request=++weatherRequest;
         render("weather",locationLabel(location),["Loading forecast…"]);
         try{
           const lines=await getWeather(location,Number($("forecastDays").value));
           if(token===generation&&request===weatherRequest)render("weather",locationLabel(location),lines);
-        }catch{if(token===generation&&request===weatherRequest)render("weather",locationLabel(location),["Weather unavailable. Try again."]);}
+        }catch{if(token===generation&&request===weatherRequest)render("weather",locationLabel(location),["Weather unavailable. Try again."]);}finally{weatherBusy=false;$("loadWeather").disabled=false;}
       });
       $("originInput").addEventListener("input",()=>{routeRequest++;$("originChoices").replaceChildren();render("traffic","Route",["Select an origin."]);});
       $("findOrigin").addEventListener("click",async()=>{
-        if(!selected||mode.value!=="online")return;
+        if(!selected||mode.value!=="online"||originBusy||routeBusy||performance.now()-lastOrigin<cooldown)return;
+        if($("originInput").value.trim().length<2){render("traffic","Route",["Enter at least two characters."]);return;}
+        originBusy=true;lastOrigin=performance.now();$("findOrigin").disabled=true;
         const destination=selected,token=generation,request=++routeRequest;
         const root=$("originChoices");root.replaceChildren();
         render("traffic","Route",["Finding origin…"]);
@@ -35,14 +42,16 @@ setupVisa();
           for(const origin of locations){
             const button=document.createElement("button");button.type="button";button.className="destination-choice";button.textContent=locationLabel(origin);
             button.addEventListener("click",async()=>{
+              if(token!==generation||request!==routeRequest||routeBusy||performance.now()-lastRoute<cooldown)return;
+              routeBusy=true;lastRoute=performance.now();$("findOrigin").disabled=true;
               const current=++routeRequest;root.replaceChildren();
               const label=locationLabel(origin)+" → "+locationLabel(destination);
               render("traffic",label,["Calculating route…"]);
               try{const lines=await getRoute(origin,destination);if(token===generation&&current===routeRequest)render("traffic",label,lines);}
-              catch{if(token===generation&&current===routeRequest)render("traffic",label,["Driving route unavailable. Try another origin."]);}
+              catch{if(token===generation&&current===routeRequest)render("traffic",label,["Driving route unavailable. Try another origin."]);}finally{routeBusy=false;$("findOrigin").disabled=false;}
             });root.append(button);
           }
-        }catch{if(token===generation&&request===routeRequest)render("traffic","Route",["Origin search unavailable. Enter a city and retry."]);}
+        }catch{if(token===generation&&request===routeRequest)render("traffic","Route",["Origin search unavailable. Enter a city and retry."]);}finally{originBusy=false;if(!routeBusy)$("findOrigin").disabled=false;}
       });
       const mode = $("searchMode"), choices = $("locationChoices");
       function clearSelection() {
@@ -65,7 +74,7 @@ setupVisa();
         $("searchStatus").textContent="Selected destination: "+label;
       }
       async function onlineSearch(query,names) {
-        if(selected){showOnline(selected,names);return;}
+        if(selected){show(names);return;}
         choices.replaceChildren(); choices.classList.add("hidden");
         const locations=await searchLocations(query);
         if(!locations.length){$("searchStatus").textContent="No online destinations found.";return;}
@@ -97,6 +106,8 @@ setupVisa();
       }
       async function search(names = panels) {
         if (pending) return;
+        if(mode.value==="online"&&selected){show(names);return;}
+        if(mode.value==="online"&&performance.now()-lastSearch<cooldown)return;
         const query = $("locationInput").value.trim();
         show(names);
         panels.forEach(p => render(p, "No result yet", []));
@@ -106,6 +117,7 @@ setupVisa();
           return;
         }
         pending = true;
+        if(mode.value==="online")lastSearch=performance.now();
         $("btnSearch").disabled = true;
         mode.disabled=true; $("locationInput").disabled=true;
         $("searchStatus").textContent = "Loading destination information…";
