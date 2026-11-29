@@ -2,6 +2,8 @@ import {normalize, matches} from "./destinations.js";
 import {loadData} from "./data.js";
 import {searchLocations} from "./geocoding.js";
 import {getWeather,getRoute} from "./travel.js";
+import {setupVisa} from "./visa.js";
+setupVisa();
 (() => {
       "use strict";
       const $ = id => document.getElementById(id);
@@ -44,6 +46,7 @@ import {getWeather,getRoute} from "./travel.js";
       });
       const mode = $("searchMode"), choices = $("locationChoices");
       function clearSelection() {
+        $("visaDestination").value=""; $("visaChecklist").replaceChildren(); $("visaAuthority").value="";
         generation++; selected = null; $("weatherControls").classList.add("hidden"); $("routeControls").classList.add("hidden"); $("originChoices").replaceChildren(); choices.replaceChildren(); choices.classList.add("hidden");
         show([]); $("searchStatus").textContent="";
       }
@@ -57,6 +60,7 @@ import {getWeather,getRoute} from "./travel.js";
         $("weatherControls").classList.remove("hidden"); $("routeControls").classList.remove("hidden");
         render("weather",label,["Choose forecast length and select Get weather."]);
         render("traffic",label,["Enter an origin city to estimate driving distance and duration."]);
+        if($("visaDestination").value!==location.country){$("visaDestination").value=location.country; $("visaChecklist").replaceChildren(); $("visaAuthority").value="";}
         render("visa",label,["No verified visa determination is available."]);
         $("searchStatus").textContent="Selected destination: "+label;
       }
@@ -150,7 +154,7 @@ import {getWeather,getRoute} from "./travel.js";
         if (event.key === "Enter") { event.preventDefault(); search(); }
       });
       document.querySelectorAll("[data-panel]").forEach(button => {
-        button.addEventListener("click", () => search([button.dataset.panel.replace("Section", "")]));
+        button.addEventListener("click", () => {if(button.dataset.panel==="visaSection"&&!$("locationInput").value.trim()){show(["visa"]);render("visa","Visa verification required",["No verified visa determination is available."]);return;}search([button.dataset.panel.replace("Section", "")]);});
       });
     })();
 if ("serviceWorker" in navigator) {
