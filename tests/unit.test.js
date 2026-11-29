@@ -51,3 +51,5 @@ test("weather rejects incomplete forecasts",()=>{assert.throws(()=>weatherLines(
 
 import {validateTrip,authorityFor} from "../js/visa.js";
 test("visa checklist validates inputs and only returns curated links",()=>{const trip={nationality:"Ghana",destination:"United Kingdom",passport:"ordinary",purpose:"tourism",days:14};assert.equal(validateTrip(trip).days,14);assert.throws(()=>validateTrip({...trip,days:0}));assert.throws(()=>validateTrip({...trip,purpose:"invalid"}));assert.equal(authorityFor("GB")[1],"https://www.gov.uk/check-uk-visa");assert.equal(authorityFor("__proto__"),null);});
+
+test("release shell uses cache-first and reload precache",()=>{const sw=read("service-worker.js");assert.ok(sw.includes('cache:"reload"'));assert.ok(sw.indexOf("if (cached) return cached")<sw.indexOf("await fetch(request)"));});
