@@ -13,6 +13,8 @@
 - PR #14 added public-deployment acceptance tests (a four-test run passed on the earlier application revision).
 - PR #15 modernized the interface while preserving application logic.
 - PR #16 improved weather rate-limit handling after a live HTTP 429 incident; PR checks passed.
-- PR #17 proposes provider-source attribution, corrected privacy disclosures, release evidence and explicit versioning guidance.
+- PR #17 merged provider-source attribution, corrected privacy disclosures, release evidence and explicit versioning guidance.
+- The `main` branch now has required pull requests and separate quality, scan and Lighthouse checks.
+- Licensing/asset-rights documentation records the maintainer's undecided software-license preference, reported AI-generated globe-and-hand logo, and unverified historical eagle provenance; no license is granted and no application behavior is changed.
 
 Production approval remains pending; see docs/RELEASE.md. Do not tag v1.0.0 or describe these changes as a published release.
