@@ -1,0 +1,30 @@
+name: Live deployment acceptance
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: worldnav-live-acceptance
+  cancel-in-progress: false
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --config=playwright.acceptance.config.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-acceptance-evidence
+          path: |
+            acceptance-report/
+            acceptance-results/
+          retention-days: 14
