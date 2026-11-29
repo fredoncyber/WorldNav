@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://geocoding-api.open-meteo.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://geocoding-api.open-meteo.com https://api.open-meteo.com https://routing.openstreetmap.de; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>WorldNav - Global Travel Companion</title>
@@ -86,12 +86,14 @@
 
     <section id="weatherSection" class="hidden bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-8">
       <h2 class="text-xl font-semibold mb-4 flex items-center"><span aria-hidden="true" class="feature-symbol">⛅</span> Weather</h2>
-      <div id="weatherResults"></div>
+      <div id="weatherControls" class="hidden"><label for="forecastDays">Forecast length</label> <select id="forecastDays"><option value="3">3 days</option><option value="7">7 days</option></select><button id="loadWeather" type="button">Get weather</button></div>
+<div id="weatherResults" role="status"></div>
     </section>
 
     <section id="trafficSection" class="hidden bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-8">
       <h2 class="text-xl font-semibold mb-4 flex items-center"><span aria-hidden="true" class="feature-symbol">🚦</span> Traffic Info</h2>
-      <div id="trafficResults"></div>
+      <div id="routeControls" class="hidden"><label for="originInput">Origin city</label> <input id="originInput" maxlength="120"><button id="findOrigin" type="button">Find origin</button><div id="originChoices"></div></div>
+<div id="trafficResults" role="status"></div>
     </section>
 
     <section id="visaSection" class="hidden bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-8">
