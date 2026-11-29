@@ -32,7 +32,7 @@
       <h2 class="text-3xl font-bold text-primary mb-3 tracking-wide">Explore. Discover. Navigate.</h2>
       <p class="text-gray-700 dark:text-gray-300 text-base leading-relaxed">
         WorldNav helps travelers explore the world smarter — find destinations, discover local attractions,
-        browse illustrative weather and traffic examples, and find guidance on verifying visa requirements.
+        check online weather and estimated driving routes, and prepare travel-document verification checklists.
         Whether you’re planning your next city escape or a cross-continent adventure, WorldNav keeps you informed and ready.
       </p>
     </div>
@@ -50,7 +50,7 @@
 <select id="searchMode"><option value="manual">Manual — offline examples</option><option value="online">Online — global city search</option></select>
 <p class="text-sm">Online mode sends your entered city name to Open-Meteo. No GPS location is requested.</p>
 <div class="flex flex-col md:flex-row gap-4">
-          <input type="text" id="locationInput" maxlength="120" aria-label="Destination city or country" placeholder="Enter a city or country"
+          <input type="text" id="locationInput" maxlength="120" aria-label="Destination city or town" placeholder="Enter a city or town"
             class="flex-1 px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary bg-white dark:bg-gray-700">
           <button id="btnSearch" class="px-6 py-3 bg-primary hover:bg-primary-dark text-white rounded-lg font-medium transition-colors">
             <span aria-hidden="true" class="feature-symbol">⌕</span> Search
@@ -91,7 +91,7 @@
     </section>
 
     <section id="trafficSection" class="hidden bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-8">
-      <h2 class="text-xl font-semibold mb-4 flex items-center"><span aria-hidden="true" class="feature-symbol">🚦</span> Traffic Info</h2>
+      <h2 class="text-xl font-semibold mb-4 flex items-center"><span aria-hidden="true" class="feature-symbol">🚦</span> Driving estimates (not live traffic)</h2>
       <div id="routeControls" class="hidden"><label for="originInput">Origin city</label> <input id="originInput" maxlength="120"><button id="findOrigin" type="button">Find origin</button><div id="originChoices"></div></div>
 <div id="trafficResults" role="status"></div>
     </section>

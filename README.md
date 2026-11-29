@@ -1,47 +1,41 @@
-![WorldNav Banner](https://raw.githubusercontent.com/fredoncyber/WorldNav/main/icons/icon-512.png)
+# WorldNav — Global Travel Companion
 
-# 🌍 WorldNav — Global Travel Companion
+![WorldNav icon](icons/icon-192.png)
 
-[![Built with TailwindCSS](https://img.shields.io/badge/Built%20with-TailwindCSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![Hosted on GitHub Pages](https://img.shields.io/badge/Hosted%20on-GitHub%20Pages-181717?style=for-the-badge&logo=github)](https://fredoncyber.github.io/WorldNav/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
+[Launch WorldNav](https://fredoncyber.github.io/WorldNav/) · [CI workflow](https://github.com/fredoncyber/WorldNav/actions/workflows/ci.yml)
 
-> 🌐 A simple, offline-first travel companion app that helps you explore destinations, check sample weather, traffic, and visa information — built for speed and accessibility.
+WorldNav is a browser-based travel planning PWA, currently a release candidate for evaluation, not a production-certified travel service.
 
----
+## Capabilities
 
-## ✨ Features
+- Manual mode: five bundled demonstration destinations, illustrative weather and route data.
+- Online mode: geographic search and explicit destination selection through Open-Meteo/GeoNames.
+- Weather: current model estimates and three- or seven-day forecasts through Open-Meteo.
+- Driving: origin selection and OSRM distance/duration estimates; no live congestion data.
+- Travel documentation: local verification checklist and curated government entry points; no visa eligibility decisions.
+- Offline: cached application and demonstration data after successful installation; external providers require connectivity.
+- Responsive local CSS and automatic system color preference.
 
-- 🧭 **Destination Search** – Explore cities and countries with example travel data.  
-- 🌦️ **Weather Monitor** – Displays sample forecast information.  
-- 🚦 **Traffic Overview** – Provides basic traffic insights for travel planning.  
-- 🛂 **Visa Info** – Shows sample visa and travel-document examples.  
-- 🌐 **Offline-First** – Works entirely from local data (no live APIs required).  
-- 🌙 **Dark Mode** – Automatically adjusts to your device theme.  
-- ⚡ **Fast & Lightweight** – Built for instant loading on GitHub Pages.
+## Run locally
 
----
+Requires Python 3; for tests, Node.js 22 and npm.
 
-## 🧩 Tech Stack
+```sh
+python3 -m http.server 8765
+# Open http://localhost:8765
+npm run check
+npm test
+npm install --ignore-scripts
+npx playwright install chromium
+npm run test:browser
+```
 
-| Category | Technology |
-|-----------|-------------|
-| Frontend | HTML5, TailwindCSS, FontAwesome |
-| Markdown Rendering | [Marked.js](https://github.com/markedjs/marked) |
-| Data Source | Static `offline-data.json` |
-| Hosting | GitHub Pages |
-| Caching | Service Worker (for offline mode) |
+## Architecture
 
----
+HTML and local CSS present the UI. ES modules in js/ implement destination matching, validated local data access, geocoding, weather/routing and travel checklists. The service worker caches the versioned local shell; external requests are not cached. GitHub Pages hosts static files; there is no application backend.
 
-## 🧭 Demo
+See [architecture](docs/ARCHITECTURE.md), [release checklist](docs/RELEASE.md), [provider register](docs/PROVIDERS.md), [privacy](PRIVACY.md) and [security](SECURITY.md).
 
-🔗 **Live Site:** [https://fredoncyber.github.io/WorldNav/](https://fredoncyber.github.io/WorldNav/)
+## Limitations
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/fredoncyber/WorldNav/main/icons/icon-192.png" width="160" />
-  <br>
-  <em>Offline-first PWA – Works anywhere, even without internet!</em>
-</p>
-
--
+Live provider connectivity, usage terms, government links, accessibility and performance require release validation. Online attraction listings, traffic-aware routing and automated visa eligibility are not implemented. Do not rely on illustrative data for travel decisions. No software license is asserted pending maintainer selection.
