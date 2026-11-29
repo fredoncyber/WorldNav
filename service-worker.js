@@ -1,5 +1,5 @@
 const PREFIX = "worldnav:" + self.registration.scope + ":";
-const CACHE = PREFIX + "v8";
+const CACHE = PREFIX + "v9";
 const urls = ["index.html", "manifest.json", "styles.css", "offline-data.json",
   "js/visa.js", "js/travel.js", "js/geocoding.js", "js/app.js", "js/data.js", "js/destinations.js", "PRIVACY.md", "icons/icon-192.png", "icons/icon-512.png"].map(p => new URL(p, self.registration.scope).href);
 const index = urls[0];
