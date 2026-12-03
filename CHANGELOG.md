@@ -17,6 +17,7 @@
 - The `main` branch now has required pull requests and separate quality, scan and Lighthouse checks.
 - Licensing/asset-rights documentation records the maintainer's undecided software-license preference, reported AI-generated globe-and-hand logo, and unverified historical eagle provenance; no license is granted and no application behavior is changed.
 
-- PR #19 proposes provider-specific 429 diagnostics for geocoding and routing, with cooldowns, local regression tests and a pending provider-compliance record; no provider or feature change.
+- PR #19 merged provider-specific 429 diagnostics for geocoding and routing, cooldowns, local regression tests and a pending provider-compliance record; no provider or feature change.
+- Recorded matching-commit GitHub Pages deployment and live acceptance evidence (5/5 passed on `6bb5db52`); physical-device, accessibility, privacy, provider and licensing approvals remain pending.
 
 Production approval remains pending; see docs/RELEASE.md. Do not tag v1.0.0 or describe these changes as a published release.
