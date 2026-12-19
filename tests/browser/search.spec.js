@@ -208,3 +208,20 @@ test("routing HTTP 429 is explained and repeated requests are suppressed",async(
  await expect(page.locator("#trafficResults")).toContainText("Routing provider rate limit reached (HTTP 429)");
  expect(requests).toBe(1);
 });
+
+// Regression: browser-computed logo size must match the intended larger header artwork.
+test("site header displays original WorldNav logo at readable size",async({page})=>{
+ await page.goto("/");
+ const logo=page.locator(".site-header img");
+ await expect(logo).toHaveAttribute("src","./icons/icon-192.png");
+ await expect(logo).toBeVisible();
+ const info=await logo.evaluate(async image=>{
+  await image.decode();
+  const style=getComputedStyle(image);
+  return {naturalWidth:image.naturalWidth,naturalHeight:image.naturalHeight,width:parseFloat(style.width),height:parseFloat(style.height)};
+ });
+ expect(info.naturalWidth).toBe(192);
+ expect(info.naturalHeight).toBe(192);
+ expect(info.width).toBeGreaterThanOrEqual(80);
+ expect(info.height).toBeGreaterThanOrEqual(80);
+});
