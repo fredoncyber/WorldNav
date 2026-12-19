@@ -5,7 +5,7 @@
 
 ## Maintainer statement and its limits
 
-The maintainer reported that the **globe-and-hand WorldNav logo was AI-generated**. The specific model/service, date, applicable generation terms, prompt/source inputs, subsequent human edits and potential third-party source elements have **not** been documented or independently verified.
+The maintainer previously reported that an **earlier globe-and-hand WorldNav logo was AI-generated**. On 2026-12-19, the maintainer supplied a **separate, preferred WorldNav compass/globe-and-airplane logo image** as the source for the website and PWA icons. This is a provenance statement only, not independent verification of authorship or usage rights. Creation history, any applicable generation or design-service terms, reference inputs, modifications and potential third-party source elements for both the earlier and newly supplied designs have **not** been documented or independently verified.
 
 AI generation alone does not conclusively establish exclusive copyright ownership, trademark rights, unrestricted commercial usage rights or noninfringement. Those questions can depend on how the image was created, applicable service terms, human creative contributions and the law of the relevant jurisdiction.
 
@@ -15,16 +15,16 @@ Until provenance and usage rights are reviewed, **do not place WorldNav brand ar
 
 | Repository paths | Use/relationship | Provenance evidence | Rights status |
 |---|---|---|---|
-| `icons/icon-192.png`, `icon-192.png` | WorldNav branded small icon; same Git blob | Maintainer identifies globe-and-hand logo as AI-generated; files were uploaded to repo | AI provenance reported, license/ownership not independently established |
-| `icons/icon-512.png`, `icon-512.png` | WorldNav branded large icon; same Git blob | Same maintainer statement and upload evidence | AI provenance reported, license/ownership not independently established |
+| `icons/icon-192.png`, `icon-192.png` | Current branded small PWA and site icon; same Git blob | Resized PNG from maintainer-supplied original compass/globe-and-airplane logo image (2026-12-19); palette optimization for web delivery | Source provided; author, license and ownership not independently established |
+| `icons/icon-512.png`, `icon-512.png` | Current branded large PWA icon; same Git blob | Resized PNG from the same user-supplied original compass/globe-and-airplane logo image; palette optimization for web delivery | Source provided; author, license and ownership not independently established |
 | `eagle.png` | Historical image; not used by the current page or precache | Uploaded to repository; creation/source not supplied | **Unknown** — AI provenance of the globe logo does not establish the eagle's origin |
 
-The current user-facing site and PWA manifest reference icons under `icons/`. The older `eagle.png` remains in the repository; removal from a future working tree would not automatically remove copies retained in Git history. File presence and commit authorship **do not prove** original creation or copyright title.
+The previous globe-and-hand asset has been superseded in the working tree by the newly supplied logo. The current user-facing site and PWA manifest reference icons under `icons/`. The older `eagle.png` remains in the repository; removal from a future working tree would not automatically remove copies retained in Git history. File presence and commit authorship **do not prove** original creation or copyright title.
 
 ## Verification checklist (release blocker)
 
-- [ ] Record the AI tool or provider used for the globe-and-hand logo, plus available terms in effect when generated.
-- [ ] Determine whether the generation used any third-party image references, protected marks or assets.
+- [ ] Record the original creator/tool and applicable rights/terms for the currently deployed compass/globe-and-airplane logo and, where necessary, the historical globe-and-hand artwork.
+- [ ] Determine whether either artwork used any third-party image references, protected marks or assets.
 - [ ] Record whether there were substantive human-created modifications or a commissioned designer's involvement, and keep evidence without adding private prompts, credentials or personal data to the repository.
 - [ ] Review permitted commercial use and redistribution of the generated output under the applicable service terms.
 - [ ] Check the WorldNav name and visual identity for conflicts before branding or trademark claims; **no trademark registration is asserted here**.

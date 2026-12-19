@@ -2,6 +2,8 @@
 
 ## Unreleased — evaluation candidate (not v1.0.0)
 
+- Updated all current site/PWA icons from the maintainer-supplied original compass/globe-and-airplane WorldNav logo; refreshed favicon link and service-worker shell cache (v15), with asset-rights questions still pending.
+
 - Stabilized destination matching and removed misleading fallback results.
 - Restored PWA manifest, local CSS and offline caching.
 - Modularized JavaScript, added CSP and privacy/security guidance.
