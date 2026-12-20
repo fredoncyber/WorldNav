@@ -225,3 +225,15 @@ test("site header displays original WorldNav logo at readable size",async({page}
  expect(info.width).toBeGreaterThanOrEqual(80);
  expect(info.height).toBeGreaterThanOrEqual(80);
 });
+
+test("website metadata and dynamic travel results expose accessible status updates",async({page})=>{
+ await page.goto("/");
+ await expect(page.locator('meta[name="description"]')).toHaveAttribute("content",/WorldNav/);
+ for(const id of ["weatherResults","trafficResults"]){
+  const region=page.locator("#"+id);
+  await expect(region).toHaveAttribute("role","status");
+  await expect(region).toHaveAttribute("aria-live","polite");
+  await expect(region).toHaveAttribute("aria-atomic","true");
+ }
+ await expect(page.locator(".site-header img")).toBeVisible();
+});
