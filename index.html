@@ -5,6 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://geocoding-api.open-meteo.com https://api.open-meteo.com https://routing.openstreetmap.de; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Explore destinations, compare weather forecasts and driving estimates, and prepare a travel-document checklist with WorldNav.">
   <title>WorldNav - Global Travel Companion</title>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#0F172A">
@@ -85,13 +86,13 @@
     <section id="weatherSection" class="hidden bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-8">
       <h2 class="text-xl font-semibold mb-4 flex items-center"><svg class="feature-icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h11a4 4 0 0 0 0-8h-1a6 6 0 0 0-11-1 4.5 4.5 0 0 0 1 9z"/></svg> Weather</h2>
       <div id="weatherControls" class="hidden"><label for="forecastDays">Forecast length</label> <select id="forecastDays"><option value="3">3 days</option><option value="7">7 days</option></select><button id="loadWeather" type="button">Get weather</button></div>
-<div id="weatherResults" role="status"></div>
+<div id="weatherResults" role="status" aria-live="polite" aria-atomic="true"></div>
     </section>
 
     <section id="trafficSection" class="hidden bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-8">
       <h2 class="text-xl font-semibold mb-4 flex items-center"><svg class="feature-icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17v3M19 17v3M3 13l2-7h14l2 7v4H3zM3 13h18M7 15h1M16 15h1"/></svg> Driving estimates (not live traffic)</h2>
       <div id="routeControls" class="hidden"><label for="originInput">Origin city</label> <input id="originInput" maxlength="120"><button id="findOrigin" type="button">Find origin</button><div id="originChoices"></div></div>
-<div id="trafficResults" role="status"></div>
+<div id="trafficResults" role="status" aria-live="polite" aria-atomic="true"></div>
     </section>
 
     <section id="visaSection" class="hidden bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-8">
