@@ -2,6 +2,8 @@
 
 ## Unreleased — evaluation candidate (not v1.0.0)
 
+- Add concise website search-description metadata and explicit polite screen-reader announcements for weather/routing updates; retain current interface and travel behavior. Refresh PWA cache to v18 and add browser regression coverage.
+
 - Fix website header CSS overriding the enlarged WorldNav logo, enforce browser-computed image-size regression test, and refresh PWA cache to v17; no travel features changed.
 
 - Repair the malformed 512px PWA logo, add PNG integrity regression tests, make header branding more legible, and refresh service-worker cache (v16).
